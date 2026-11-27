@@ -1,3 +1,4 @@
+\pdfminorversion=7
 \documentclass[10pt]{article} % Official TMLR LaTeX2e template
 
 % Toggle arXiv preprint vs. double-blind TMLR submission in ONE line:
@@ -27,8 +28,8 @@
   urlcolor=blue!55!black
 }
 
-\title{Balatro-Sim: Breaking the Shop Bottleneck with Asymmetric RL,\\
-Test-Time Search, and Endless Scaling}
+\title{Balatro-Sim: Breaking the Shop Bottleneck\\
+with Asymmetric RL, Test-Time Search, and Endless Scaling}
 
 \author{\name Jacopo Attolini \email jacopoattolini@gmail.com \\
       \addr Independent Researcher}
@@ -75,7 +76,7 @@ We investigate these questions systematically across two complementary tracks---
 \section{Environment, Parity Verification, and Public-Information Contract}
 \label{sec:sim}
 
-\textbf{Bit-Exact Vectorized Rust Simulator (\textsc{Balatro-Sim}).} Our clean-room Rust engine reimplements Balatro~v1.0.1o (Steam build 17459173) and exposes a zero-copy vectorized PyO3 interface (\texttt{balatro\_env.VecEnv}) achieving $8{,}500$--$10{,}300$ decisions/s end-to-end (including policy inference and PPO optimization across $2{,}048$ parallel environments) on a single workstation APU (AMD Ryzen AI Max+ 395 / Radeon 8060S). Parity is verified against the unmodified game's LuaJIT reference across all 15 decks, 8 stakes, 150 Jokers, vouchers, blinds, consumables, and booster packs. Notably, past Ante~20 standard IEEE-754 \texttt{powf} diverges from LuaJIT's integer-exponentiation loop (\texttt{powi}) in \texttt{get\_blind\_amount}; our engine reproduces all 12 LuaJIT scaling and rounding steps verbatim through Ante~38 and Ante~39 \texttt{NaN} termination.
+\textbf{Bit-Exact Vectorized Rust Simulator (Balatro-Sim).} Our clean-room Rust engine reimplements Balatro~v1.0.1o (Steam build 17459173) and exposes a zero-copy vectorized PyO3 interface (\texttt{balatro\_env.VecEnv}) achieving $8{,}500$--$10{,}300$ decisions/s end-to-end (including policy inference and PPO optimization across $2{,}048$ parallel environments) on a single workstation APU (AMD Ryzen AI Max+ 395 / Radeon 8060S). Parity is verified against the unmodified game's LuaJIT reference across all 15 decks, 8 stakes, 150 Jokers, vouchers, blinds, consumables, and booster packs. Notably, past Ante~20 standard IEEE-754 \texttt{powf} diverges from LuaJIT's integer-exponentiation loop (\texttt{powi}) in \texttt{get\_blind\_amount}; our engine reproduces all 12 LuaJIT scaling and rounding steps verbatim through Ante~38 and Ante~39 \texttt{NaN} termination.
 
 \textbf{Strict Public-Information Contract.} To enforce fair play without hidden-state leakage, the policy observes only player-visible entities encoded as $T \in \{40, 44\}$ variable-length tokens in $\mathbb{R}^{64}$ (global economy/ante state, blind choices and tags, dealt hand cards, owned Jokers, consumables, shop/pack offers, vouchers, and top-24 EV-ranked legal play candidates), plus two pre-computed public-information readiness ratios in Shop and Buffoon Pack states: $\log_{10}(\mathrm{EV}_{\text{round}} / \mathrm{target}_{\text{next}}) / 2$ and $\log_{10}(\mathrm{EV}_{\text{round}} / \mathrm{target}_{\text{boss}}) / 2$. Hidden information (draw-pile order, face-down card identities, future shop/pack RNG streams) is strictly isolated inside $20$ privileged tokens observed \emph{only} by the training critic $V_\phi$. Our automated test suite ($24/24$ passing, including \texttt{policy\_view\_has\_no\_hidden\_information}) verifies that resampling hidden state leaves the policy observation tensor byte-identical.
 
@@ -131,13 +132,14 @@ Table~\ref{tab:main} situates our models against zero-learning baselines and pri
 \centering
 \caption{Win rates (\%) across zero-learning baselines, prior work, 15-deck generalists (\texttt{dev}, $1{,}920$ games), and single-deck specialists on untouched \texttt{test} panels ($n=128$ greedy; $n=64$ paired search). Mean Ante shown in parentheses where win rate is $0\%$.}
 \label{tab:main}
-\small
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 \textbf{Model / System} & \textbf{Scope (Panel)} & \textbf{Search} & \textbf{White} & \textbf{Black} & \textbf{Purple} & \textbf{Gold} \\
 \midrule
-\texttt{random} Baseline & \texttt{b\_red} / \texttt{b\_blue} (\texttt{test}, $n{=}128$) & No & 0.0 (1.02) & -- & -- & 0.0 (1.01) \\
-\texttt{greedy-EV} (Top-EV hand, no shop) & \texttt{b\_red} / \texttt{b\_blue} (\texttt{test}, $n{=}128$) & No & 0.0 (1.11) & -- & -- & 0.0 (1.11) \\
+\texttt{random} Baseline & \texttt{b\_red}/\texttt{b\_blue} (\texttt{test}, $n{=}128$) & No & 0.0 (1.02) & -- & -- & 0.0 (1.01) \\
+\texttt{greedy-EV} (Top-EV, no shop) & \texttt{b\_red}/\texttt{b\_blue} (\texttt{test}, $n{=}128$) & No & 0.0 (1.11) & -- & -- & 0.0 (1.11) \\
 \citet{periasami2026balatro} (EXAG '26) & Standard White & No & $\approx$Ante 3 & -- & -- & -- \\
 \midrule
 \texttt{m9-exit-g1} (Ours, $0.54\text{M}$) & 15 decks (\texttt{dev}, $1{,}920$) & No & 90.8 & 47.7 & 20.8 & 7.5 \\
@@ -150,7 +152,7 @@ Table~\ref{tab:main} situates our models against zero-learning baselines and pri
 \texttt{ppo-blue-gold} ($16.0\text{M}$, 30m) & \texttt{b\_blue} (\texttt{test}, $n{=}128$) & No & 93.0 & 67.2 & 33.6 & 14.06 \\
 \textbf{\texttt{ppo-blue-gold} + Med 2-Ply RG} & \texttt{b\_blue} (\texttt{test}, $n{=}64$) & \textbf{Yes} & -- & -- & -- & \textbf{21.88} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \vspace{0.3em}
 \raggedright\footnotesize{Orange Stake greedy win rates on untouched \texttt{test} ($n=128$): $18.0\%$ (\texttt{ppo-red-gold-v2}, $85$ distinct winning Jokers across 5 stakes) and $21.1\%$ (\texttt{ppo-blue-gold}, $102$ distinct winning Jokers). On \texttt{dev} ($n=64$), \texttt{ppo-red-gold-v2} improved Red Gold greedy from $3.12\%$ to $10.94\%$ ($3.5\times$) over 3h.}
 \end{table}
@@ -175,7 +177,8 @@ Attempting to fix the shop bottleneck with standard RL heuristics frequently mak
 \centering
 \caption{Controlled ablations isolating reproducible RL training and test-time search failure modes.}
 \label{tab:ablations}
-\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llccc@{}}
 \toprule
 \textbf{Ablation / Mechanism} & \textbf{Evaluation Panel} & \textbf{Baseline} & \textbf{Variant} & \textbf{Delta} \\
@@ -194,7 +197,7 @@ Search reward/$\gamma$ alignment ($0.02\to 0.002, \gamma .995$) & \texttt{b\_blu
 Pointerless action dedup + \texttt{--try\_reroll} & 3-deck Gold (\texttt{dev}, $n{=}96$) & 22.92\% (1152s) & 23.96\% (1082s) & $+1.04$ (faster) \\
 \textbf{Risk-Gated vs.\ Full Deep 2-Ply Search} & \textbf{Pooled Gold (\texttt{test}, $n{=}128$)} & \textbf{14.84\% (16.4s/g)} & \textbf{17.19\% (7.7s/g)} & \textbf{$+2.35$ ($2.13\times$ faster)} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{itemize}
@@ -219,28 +222,29 @@ Figure~\ref{fig:scaling} and Table~\ref{tab:scaling} present our full paired tes
 \centering
 \caption{Paired test-time compute scaling on untouched \texttt{test} Gold Stake ($n=64$ per deck; pooled $n=128$). Exact two-sided McNemar $p$-values compare each search configuration against Greedy on identical seeds.}
 \label{tab:scaling}
-\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
-\textbf{Deck / Policy} & \textbf{Search Budget} & \textbf{Sec/Game} & \textbf{Win \% [95\% CI]} & \textbf{Mean Ante} & \textbf{Med $\log_{10}$} & \textbf{Win Jokers} & \textbf{McNemar $p$} \\
+\textbf{Deck / Policy} & \textbf{Search Budget} & \textbf{Sec/g} & \textbf{Win \% [95\% CI]} & \textbf{Ante} & \textbf{Med $\log_{10}$} & \textbf{Jokers} & \textbf{McNemar $p$} \\
 \midrule
-\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & Greedy ($0\text{s}$) & 0.03 & 6.25 [2.5, 15.0] & 4.70 & 3.98 & 17 & -- \\
-\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & Fast RG ($K{=}4, M{=}4, 1\text{-ply}$) & 2.52 & 10.94 [5.4, 20.9] & \textbf{5.27} & 4.15 & 24 & 0.375 \\
-\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & \textbf{Med 2-Ply RG ($K{=}6, M{=}8$)} & \textbf{6.94} & \textbf{12.50 [6.5, 22.8]} & 5.09 & 4.13 & \textbf{28} & 0.219 \\
-\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & Deep 2-Ply RG ($K{=}8, M{=}12$) & 15.91 & 10.94 [5.4, 20.9] & 5.22 & 4.24 & 25 & 0.375 \\
-\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & Full T1 / T2 / T3 (No RG) & 1.7 / 5.3 / 16.1 & 6.25 / 9.38 / 10.94 & 4.48 / 4.81 / 5.20 & 3.88 / 4.13 / \textbf{4.28} & 19 / 22 / 21 & 0.453 (T3) \\
+\texttt{b\_red} (\texttt{red-gold-v2}) & Greedy ($0\text{s}$) & 0.03 & 6.25 [2.5, 15.0] & 4.70 & 3.98 & 17 & -- \\
+\texttt{b\_red} (\texttt{red-gold-v2}) & Fast RG ($K{=}4, M{=}4, 1\text{-ply}$) & 2.52 & 10.94 [5.4, 20.9] & \textbf{5.27} & 4.15 & 24 & 0.375 \\
+\texttt{b\_red} (\texttt{red-gold-v2}) & \textbf{Med 2-Ply RG ($K{=}6, M{=}8$)} & \textbf{6.94} & \textbf{12.50 [6.5, 22.8]} & 5.09 & 4.13 & \textbf{28} & 0.219 \\
+\texttt{b\_red} (\texttt{red-gold-v2}) & Deep 2-Ply RG ($K{=}8, M{=}12$) & 15.91 & 10.94 [5.4, 20.9] & 5.22 & 4.24 & 25 & 0.375 \\
+\texttt{b\_red} (\texttt{red-gold-v2}) & Full T1 / T2 / T3 (No RG) & 1.7 / 5.3 / 16.1 & 6.25 / 9.38 / 10.94 & 4.48 / 4.81 / 5.20 & 3.88 / 4.13 / \textbf{4.28} & 19 / 22 / 21 & 0.453 (T3) \\
 \midrule
-\texttt{b\_blue} (\texttt{ppo-blue-gold}) & Greedy ($0\text{s}$) & 0.04 & 12.50 [6.5, 22.8] & 4.89 & 3.97 & 26 & -- \\
-\texttt{b\_blue} (\texttt{ppo-blue-gold}) & Fast RG ($K{=}4, M{=}4, 1\text{-ply}$) & 2.23 & 14.06 [7.6, 24.6] & 5.23 & 4.14 & 24 & 1.000 \\
-\texttt{b\_blue} (\texttt{ppo-blue-gold}) & \textbf{Med 2-Ply RG ($K{=}6, M{=}8$)} & \textbf{8.50} & \textbf{21.88 [13.5, 33.4]} & 5.47 & 4.21 & \textbf{39} & 0.109 \\
-\texttt{b\_blue} (\texttt{ppo-blue-gold}) & Full T1 / T2 (No RG) & 1.9 / 6.6 & 12.50 / 17.19 & 5.58 / 5.45 & 4.18 / 4.17 & 25 / 34 & 0.549 (T2) \\
-\texttt{b\_blue} (\texttt{ppo-blue-gold}) & Full T3 Deep 2-Ply (No RG) & 16.80 & 18.75 [11.1, 30.0] & \textbf{5.94} & \textbf{4.31} & 38 & 0.289 \\
+\texttt{b\_blue} (\texttt{blue-gold}) & Greedy ($0\text{s}$) & 0.04 & 12.50 [6.5, 22.8] & 4.89 & 3.97 & 26 & -- \\
+\texttt{b\_blue} (\texttt{blue-gold}) & Fast RG ($K{=}4, M{=}4, 1\text{-ply}$) & 2.23 & 14.06 [7.6, 24.6] & 5.23 & 4.14 & 24 & 1.000 \\
+\texttt{b\_blue} (\texttt{blue-gold}) & \textbf{Med 2-Ply RG ($K{=}6, M{=}8$)} & \textbf{8.50} & \textbf{21.88 [13.5, 33.4]} & 5.47 & 4.21 & \textbf{39} & 0.109 \\
+\texttt{b\_blue} (\texttt{blue-gold}) & Full T1 / T2 (No RG) & 1.9 / 6.6 & 12.50 / 17.19 & 5.58 / 5.45 & 4.18 / 4.17 & 25 / 34 & 0.549 (T2) \\
+\texttt{b\_blue} (\texttt{blue-gold}) & Full T3 Deep 2-Ply (No RG) & 16.80 & 18.75 [11.1, 30.0] & \textbf{5.94} & \textbf{4.31} & 38 & 0.289 \\
 \midrule
-\textbf{Pooled Gold ($n{=}128$)} & Greedy ($0\text{s}$) & 0.04 & 9.38 [5.4, 15.7] & 4.80 & -- & -- & -- \\
-\textbf{Pooled Gold ($n{=}128$)} & \textbf{Med 2-Ply RG (13 vs.\ 3)} & \textbf{7.72} & \textbf{17.19 [11.6, 24.7]} & 5.28 & -- & -- & \textbf{0.0213} \\
-\textbf{Pooled Gold ($n{=}128$)} & Full T3 Deep 2-Ply (11 vs.\ 4) & 16.44 & 14.84 [9.7, 22.0] & \textbf{5.57} & -- & -- & 0.1185 \\
+\textbf{Pooled ($n{=}128$)} & Greedy ($0\text{s}$) & 0.04 & 9.38 [5.4, 15.7] & 4.80 & -- & -- & -- \\
+\textbf{Pooled ($n{=}128$)} & \textbf{Med 2-Ply RG (13 vs.\ 3)} & \textbf{7.72} & \textbf{17.19 [11.6, 24.7]} & 5.28 & -- & -- & \textbf{0.0213} \\
+\textbf{Pooled ($n{=}128$)} & Full T3 Deep 2-Ply (11 vs.\ 4) & 16.44 & 14.84 [9.7, 22.0] & \textbf{5.57} & -- & -- & 0.1185 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Three clear trends emerge from Table~\ref{tab:scaling}: (1) \textbf{Statistically significant Gold Stake rescue:} On pooled untouched \texttt{test} seeds ($n=128$), Med 2-Ply RG nearly doubles win rate ($9.38\% \to 17.19\%$, $13$ seeds rescued vs.\ $3$ lost, exact two-sided McNemar $p=0.0213$, one-sided $p=0.0106$), lifting Red Gold $2.0\times$ ($6.25\% \to 12.50\%$) and Blue Gold $1.75\times$ ($12.50\% \to 21.88\%$, $8$ vs.\ $2$ rescues). (2) \textbf{Broadening build diversity:} Distinct Jokers appearing in winning runs expand substantially under Med 2-Ply RG ($17 \to 28$ on Red; $26 \to 39$ on Blue), confirming that search explores synergistic economy lines rather than overfitting to one archetype. (3) \textbf{Compute-accuracy trade-off:} Un-gated Full T3 pushes mean Ante highest ($+1.05$ Antes on Blue Gold, $4.89 \to 5.94$), yet Risk-Gated Med 2-Ply converts more runs into Ante-8 victories in under half the wall-clock time because gating suppresses noisy in-blind overrides while focusing $2$-ply branching on shop turns.
@@ -254,7 +258,8 @@ Table~\ref{tab:endless} and Figure~\ref{fig:endless} report our Endless Mode stu
 \centering
 \caption{Track~B Endless Mode scaling on \texttt{b\_plasma / stake\_white} across fresh unseen seeds (zero curriculum starts). Bottom block reports paired untouched \texttt{test} seeds ($n=64$) comparing Greedy vs.\ 2-Ply Search.}
 \label{tab:endless}
-\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 \textbf{Checkpoint / Mode (Panel)} & \textbf{Seeds} & \textbf{Ante-8 Win} & \textbf{Mean Ante} & \textbf{Ante 12+} & \textbf{Med $\log_{10}$} & \textbf{Peak $\log_{10}$} & \textbf{Peak Hand} \\
@@ -269,7 +274,7 @@ Table~\ref{tab:endless} and Figure~\ref{fig:endless} report our Endless Mode stu
 \texttt{ppo-plasma-endless} @ 180m (\texttt{test}, Greedy) & 64 & 71.9\% & 9.38 & 7 (10.9\%) & 5.65 & 8.48 & $3.02\times 10^8$ \\
 \textbf{\texttt{ppo-plasma-endless} + 2-Ply Search (\texttt{test})} & \textbf{64} & \textbf{89.1\%}$^\dagger$ & \textbf{10.72} & \textbf{25 (39.1\%)}$^\ddagger$ & \textbf{6.84} & \textbf{9.13} & $\mathbf{1.34\times 10^9}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \vspace{0.3em}
 \raggedright\footnotesize{$^\dagger$Exact paired McNemar vs.\ Greedy ($n=64$): $14$ vs.\ $3$ ($p=0.0127$). $^\ddagger$Ante~12+ paired McNemar: $19$ vs.\ $1$ ($p=4\times 10^{-5}$); Ante~11+ jumps $26 \to 45/64$ ($70.3\%$); Ante~13 jumps $0 \to 4/64$ ($4/4$ contain \texttt{Blueprint}). Search uses $K{=}6, M{=}8, D{=}25$, hand $4/6/14$, 2-ply ($45.7\text{s}$/game). Separate training-curriculum rollouts reached $\log_{10}=29.58$ ($3.80\times 10^{29}$).}
 \end{table}
