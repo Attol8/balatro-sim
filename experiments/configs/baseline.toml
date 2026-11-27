@@ -1,0 +1,39 @@
+# M1 baseline: Red Deck / White Stake, d128 L2, privileged critic, per-round
+# discount, 30% mid-run restarts, 1 PPO epoch.
+
+[env]
+env = "balatro"
+deck = "b_red"
+stake = "stake_white"
+n_tokens = 32
+restart_frac = 0.3
+record_prob = 0.05
+blind_reward = 0.02
+win_reward = 1.0
+max_decisions = 3000
+n_envs = 4096
+threads = 16
+
+[ppo]
+horizon = 32
+minibatch = 16384
+epochs = 1
+lr = 3e-4
+gamma = 0.99
+lam = 0.95
+discount = "round"
+clip = 0.2
+vf_coef = 0.5
+ent_coef = 0.01
+max_grad_norm = 0.5
+
+[net]
+d_model = 128
+layers = 2
+privileged_critic = true
+
+[run]
+seed = 0
+bf16 = true
+compile = true
+ckpt_minutes = 10.0

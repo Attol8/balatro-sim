@@ -1,0 +1,15 @@
+# balatro-sim live mod. The only patch: append live.lua to main.lua. Every other
+# game file loads unmodified (check with live/verify_vanilla.py on a --dump-all dump).
+
+[manifest]
+version = "1.0.0"
+priority = 0
+
+[vars]
+live_dir = "{{lovely_hack:patch_dir}}"
+
+[[patches]]
+[patches.copy]
+target = "main.lua"
+position = "append"
+sources = ["live.lua"]

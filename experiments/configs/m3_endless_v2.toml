@@ -1,0 +1,60 @@
+# M3 Endless v2: High-Score / naneinf specialist track (Plasma, Ghost, Red, Anaglyph / White).
+# Branch from the trained m3_gold_v2 checkpoint via --init_from (critic value head auto-resets
+# to the wider v_max=18.0 HL-Gauss range while keeping all policy/encoder Joker knowledge).
+# Uses log10(score) milestone reward + endless ante reward + 20% exponential-engine curriculum
+# starts (Baron/Mime, Idol/Triboulet/Sock, Perkeo/Cryptid/Observatory, Econ/Copier) +
+# stacked Negative consumables + multi-copier BlindSelect/Shop/Hand rearrangement.
+
+[env]
+env = "balatro"
+deck = "b_plasma"
+stake = "stake_white"
+mix_decks = "b_plasma,b_ghost,b_red,b_anaglyph"
+mix_stakes = "stake_white"
+min_high_stake_frac = 0.0
+random_start_frac = 0.0
+endless_start_frac = 0.2
+endless = true
+max_ante = 39
+n_tokens = 44
+restart_frac = 0.35
+record_prob = 0.08
+record_antes = "6,18"
+blind_reward = 0.005
+skip_blind_reward = true
+win_reward = 1.0
+endless_ante_reward = 0.25
+score_reward = 0.05
+max_decisions = 8000
+n_envs = 4096
+threads = 10
+
+[ppo]
+horizon = 32
+minibatch = 16384
+grad_chunks = 2
+epochs = 2
+lr = 1e-4
+gamma = 0.995
+lam = 0.95
+discount = "round"
+clip = 0.2
+vf_coef = 0.5
+pub_vf_coef = 0.25
+ent_coef = 0.005
+max_grad_norm = 0.5
+
+[net]
+d_model = 256
+layers = 4
+privileged_critic = true
+pub_value = true
+value_bins = 81
+v_min = -0.1
+v_max = 18.0
+
+[run]
+seed = 1
+bf16 = true
+compile = true
+ckpt_minutes = 5.0

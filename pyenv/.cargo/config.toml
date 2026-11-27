@@ -1,0 +1,4 @@
+[env]
+# Games are large (shop arrays sized to the game's limits); the env's own
+# threads get 32 MB stacks, tests get 8 MB instead of the 2 MB default.
+RUST_MIN_STACK = "8388608"

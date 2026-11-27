@@ -1,0 +1,58 @@
+# Track A: Red Deck Gold Stake Superhuman Specialist (Paper Flagship)
+# Proven 1-deck horizon=128 Privileged-Critic PPO recipe (ppo-blue-gold hit 34.4% search in 30m)
+# with combo_start_frac=0.15 to diversify winning builds beyond Green Joker.
+
+[env]
+env = "balatro"
+deck = "b_red"
+stake = "stake_gold"
+mix_decks = ""
+mix_stakes = ""
+n_tokens = 40
+restart_frac = 0.3
+record_prob = 0.08
+record_antes = "2,8"
+blind_reward = 0.002
+skip_blind_reward = true
+win_reward = 1.0
+endless = false
+combo_start_frac = 0.15
+max_decisions = 3000
+budget = 24
+max_rearranges = 1
+n_envs = 2048
+threads = 16
+
+[ppo]
+horizon = 128
+total_steps = 1000000000
+minibatch = 16384
+grad_chunks = 1
+epochs = 1
+lr = 1e-4
+warmup_iters = 6
+gamma = 0.995
+lam = 0.96
+discount = "round"
+clip = 0.2
+vf_coef = 0.5
+pub_vf_coef = 0.25
+ent_coef = 0.005
+max_grad_norm = 0.5
+
+[net]
+d_model = 128
+layers = 2
+privileged_critic = true
+pub_value = true
+value_bins = 0
+v_min = -0.1
+v_max = 2.0
+
+[run]
+seed = 0
+bf16 = true
+compile = true
+device = "cuda"
+log_every = 1
+ckpt_minutes = 10.0

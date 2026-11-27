@@ -1,0 +1,877 @@
+{
+ "b_blue/stake_gold": [
+  {
+   "seed": "HMKZYB4G",
+   "won": false,
+   "ante": 1.0,
+   "decisions": 64,
+   "max_log10_score": 2.4771212547196626,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_splash",
+    "j_blueprint",
+    "j_egg"
+   ]
+  },
+  {
+   "seed": "6UDEIXA7",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 167,
+   "max_log10_score": 4.135895575564019,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_odd_todd",
+    "j_chaos",
+    "j_supernova",
+    "j_hanging_chad",
+    "j_credit_card"
+   ]
+  },
+  {
+   "seed": "6Z64S823",
+   "won": false,
+   "ante": 4.0,
+   "decisions": 76,
+   "max_log10_score": 3.4308809464528913,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_swashbuckler"
+   ]
+  },
+  {
+   "seed": "HFY5N5WQ",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 257,
+   "max_log10_score": 5.173631993000414,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_business",
+    "j_flash",
+    "j_green_joker",
+    "j_acrobat",
+    "j_constellation",
+    "j_hallucination"
+   ]
+  },
+  {
+   "seed": "C79VW32X",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 104,
+   "max_log10_score": 4.128786858642598,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_green_joker",
+    "j_abstract",
+    "j_zany",
+    "j_ice_cream"
+   ]
+  },
+  {
+   "seed": "NACVARRD",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 104,
+   "max_log10_score": 3.929418925714293,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_supernova",
+    "j_green_joker",
+    "j_raised_fist",
+    "j_hanging_chad",
+    "j_sly"
+   ]
+  },
+  {
+   "seed": "G73VHPLQ",
+   "won": false,
+   "ante": 7.0,
+   "decisions": 361,
+   "max_log10_score": 4.835855381917673,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_baseball",
+    "j_space",
+    "j_green_joker",
+    "j_stuntman",
+    "j_bull",
+    "j_vampire"
+   ]
+  },
+  {
+   "seed": "TV7B41BU",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 154,
+   "max_log10_score": 3.9542425094393248,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_golden",
+    "j_jolly"
+   ]
+  },
+  {
+   "seed": "DLUEZAWY",
+   "won": false,
+   "ante": 4.0,
+   "decisions": 83,
+   "max_log10_score": 3.7191654940892134,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_gros_michel",
+    "j_space",
+    "j_madness"
+   ]
+  },
+  {
+   "seed": "GSGXFUE5",
+   "won": false,
+   "ante": 3.0,
+   "decisions": 108,
+   "max_log10_score": 3.535547279176668,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_fibonacci",
+    "j_fortune_teller",
+    "j_rocket"
+   ]
+  },
+  {
+   "seed": "QLHP9EGK",
+   "won": false,
+   "ante": 7.0,
+   "decisions": 222,
+   "max_log10_score": 4.935834626653406,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_swashbuckler",
+    "j_supernova",
+    "j_space",
+    "j_cavendish",
+    "j_acrobat"
+   ]
+  },
+  {
+   "seed": "8UFTT675",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 325,
+   "max_log10_score": 5.618332649493118,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_mail",
+    "j_trousers",
+    "j_marble",
+    "j_hologram",
+    "j_card_sharp"
+   ]
+  },
+  {
+   "seed": "5I8E5YQQ",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 120,
+   "max_log10_score": 4.138965478289827,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_even_steven",
+    "j_misprint",
+    "j_hanging_chad",
+    "j_mail",
+    "j_juggler"
+   ]
+  },
+  {
+   "seed": "52L37E1R",
+   "won": false,
+   "ante": 4.0,
+   "decisions": 150,
+   "max_log10_score": 3.95970902424643,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_riff_raff",
+    "j_green_joker",
+    "j_popcorn"
+   ]
+  },
+  {
+   "seed": "D9RRQDLK",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 272,
+   "max_log10_score": 5.195415296209372,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_reserved_parking",
+    "j_green_joker",
+    "j_seeing_double",
+    "j_fortune_teller",
+    "j_vampire"
+   ]
+  },
+  {
+   "seed": "S5Z9SIPA",
+   "won": false,
+   "ante": 6.0,
+   "decisions": 205,
+   "max_log10_score": 4.2188504776576785,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_bootstraps",
+    "j_chaos",
+    "j_burglar",
+    "j_constellation",
+    "j_blue_joker"
+   ]
+  },
+  {
+   "seed": "1HZ7ENSP",
+   "won": false,
+   "ante": 3.0,
+   "decisions": 83,
+   "max_log10_score": 3.296665190261531,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_half",
+    "j_runner",
+    "j_riff_raff"
+   ]
+  },
+  {
+   "seed": "2JDPJCL7",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 132,
+   "max_log10_score": 4.163936209226979,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_riff_raff",
+    "j_bull",
+    "j_swashbuckler",
+    "j_lusty_joker",
+    "j_four_fingers"
+   ]
+  },
+  {
+   "seed": "N64KCYIH",
+   "won": false,
+   "ante": 8.0,
+   "decisions": 282,
+   "max_log10_score": 4.72479998429032,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_green_joker",
+    "j_satellite",
+    "j_ramen",
+    "j_blue_joker",
+    "j_burglar",
+    "j_wily"
+   ]
+  },
+  {
+   "seed": "YBEA9T66",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 318,
+   "max_log10_score": 5.998813625702072,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_baseball",
+    "j_cavendish",
+    "j_cloud_9",
+    "j_card_sharp",
+    "j_hologram"
+   ]
+  },
+  {
+   "seed": "Q4U6X1Q5",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 259,
+   "max_log10_score": 4.926805310111606,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_trousers",
+    "j_riff_raff",
+    "j_green_joker",
+    "j_space",
+    "j_bull"
+   ]
+  },
+  {
+   "seed": "4HHFCCQC",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 254,
+   "max_log10_score": 5.187238619831478,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_raised_fist",
+    "j_green_joker",
+    "j_rocket",
+    "j_square",
+    "j_cavendish"
+   ]
+  },
+  {
+   "seed": "NSVMU83V",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 136,
+   "max_log10_score": 4.1112625136590655,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_arrowhead",
+    "j_green_joker",
+    "j_constellation"
+   ]
+  },
+  {
+   "seed": "6PT96W39",
+   "won": false,
+   "ante": 7.0,
+   "decisions": 195,
+   "max_log10_score": 4.722066007446841,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_even_steven",
+    "j_stuntman",
+    "j_jolly",
+    "j_hologram"
+   ]
+  },
+  {
+   "seed": "VGINT5JB",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 248,
+   "max_log10_score": 5.186950687906171,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_rocket",
+    "j_raised_fist",
+    "j_green_joker",
+    "j_burglar",
+    "j_baseball",
+    "j_odd_todd",
+    "j_card_sharp"
+   ]
+  },
+  {
+   "seed": "3HNGHPJ9",
+   "won": false,
+   "ante": 1.0,
+   "decisions": 27,
+   "max_log10_score": 2.510545010206612,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_swashbuckler"
+   ]
+  },
+  {
+   "seed": "PLHRTTKG",
+   "won": false,
+   "ante": 7.0,
+   "decisions": 245,
+   "max_log10_score": 5.02082516632244,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_riff_raff",
+    "j_mystic_summit",
+    "j_green_joker",
+    "j_acrobat",
+    "j_supernova"
+   ]
+  },
+  {
+   "seed": "A6984HJ7",
+   "won": false,
+   "ante": 8.0,
+   "decisions": 293,
+   "max_log10_score": 5.0807418986901975,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_certificate",
+    "j_green_joker",
+    "j_trousers",
+    "j_steel_joker",
+    "j_duo"
+   ]
+  },
+  {
+   "seed": "55HA611N",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 258,
+   "max_log10_score": 5.487404246399926,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_delayed_grat",
+    "j_green_joker",
+    "j_space",
+    "j_acrobat",
+    "j_constellation"
+   ]
+  },
+  {
+   "seed": "WPJ1ITSW",
+   "won": false,
+   "ante": 2.0,
+   "decisions": 47,
+   "max_log10_score": 2.561101383649056,
+   "hit_naneinf": false,
+   "jokers": []
+  },
+  {
+   "seed": "1NTKP9X7",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 127,
+   "max_log10_score": 3.8816128724783483,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_sly",
+    "j_supernova",
+    "j_erosion",
+    "j_abstract"
+   ]
+  },
+  {
+   "seed": "QGTUZY6I",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 188,
+   "max_log10_score": 4.359076226059263,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_rocket",
+    "j_todo_list",
+    "j_stuntman",
+    "j_raised_fist",
+    "j_satellite"
+   ]
+  },
+  {
+   "seed": "H2PI69DJ",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 324,
+   "max_log10_score": 5.641982472832223,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_blueprint",
+    "j_green_joker",
+    "j_hologram",
+    "j_stuntman"
+   ]
+  },
+  {
+   "seed": "YMI8XHLT",
+   "won": false,
+   "ante": 6.0,
+   "decisions": 151,
+   "max_log10_score": 4.494822225943779,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_blue_joker",
+    "j_swashbuckler",
+    "j_cavendish"
+   ]
+  },
+  {
+   "seed": "IDT1HYN1",
+   "won": false,
+   "ante": 4.0,
+   "decisions": 114,
+   "max_log10_score": 3.8948696567452528,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_misprint",
+    "j_swashbuckler",
+    "j_gros_michel"
+   ]
+  },
+  {
+   "seed": "N3Z3MXZG",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 159,
+   "max_log10_score": 4.201479058946089,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_blue_joker",
+    "j_green_joker",
+    "j_card_sharp",
+    "j_constellation",
+    "j_ice_cream"
+   ]
+  },
+  {
+   "seed": "MU68RJ8R",
+   "won": false,
+   "ante": 3.0,
+   "decisions": 57,
+   "max_log10_score": 3.584331224367531,
+   "hit_naneinf": false,
+   "jokers": []
+  },
+  {
+   "seed": "4C7H47BE",
+   "won": false,
+   "ante": 7.0,
+   "decisions": 315,
+   "max_log10_score": 5.014940349792936,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_hanging_chad",
+    "j_to_the_moon",
+    "j_ramen",
+    "j_gros_michel",
+    "j_ceremonial"
+   ]
+  },
+  {
+   "seed": "A1A8HF3E",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 266,
+   "max_log10_score": 5.091301081852138,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_cartomancer",
+    "j_abstract",
+    "j_supernova",
+    "j_duo",
+    "j_card_sharp"
+   ]
+  },
+  {
+   "seed": "TG9E4Q1H",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 122,
+   "max_log10_score": 4.181471992946307,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_raised_fist",
+    "j_space",
+    "j_sock_and_buskin",
+    "j_baseball",
+    "j_burglar"
+   ]
+  },
+  {
+   "seed": "ANMTRXL7",
+   "won": false,
+   "ante": 6.0,
+   "decisions": 171,
+   "max_log10_score": 4.49578015230518,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_hanging_chad",
+    "j_green_joker",
+    "j_seeing_double",
+    "j_constellation",
+    "j_lucky_cat"
+   ]
+  },
+  {
+   "seed": "J2MINZHD",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 99,
+   "max_log10_score": 4.217799679947118,
+   "hit_naneinf": false,
+   "jokers": []
+  },
+  {
+   "seed": "8QMJ6DH9",
+   "won": false,
+   "ante": 3.0,
+   "decisions": 62,
+   "max_log10_score": 3.04766419460156,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_jolly"
+   ]
+  },
+  {
+   "seed": "C3IF7X7H",
+   "won": false,
+   "ante": 6.0,
+   "decisions": 172,
+   "max_log10_score": 4.171960354012677,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_burglar",
+    "j_mystic_summit",
+    "j_stuntman",
+    "j_swashbuckler",
+    "j_odd_todd"
+   ]
+  },
+  {
+   "seed": "L5ZBNR1X",
+   "won": false,
+   "ante": 8.0,
+   "decisions": 298,
+   "max_log10_score": 4.65678792341016,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_bull",
+    "j_mystic_summit",
+    "j_green_joker",
+    "j_supernova"
+   ]
+  },
+  {
+   "seed": "PF1IMN9P",
+   "won": false,
+   "ante": 3.0,
+   "decisions": 51,
+   "max_log10_score": 3.1931245983544616,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_gluttenous_joker",
+    "j_hologram",
+    "j_wrathful_joker",
+    "j_mail"
+   ]
+  },
+  {
+   "seed": "P7CGJ56Z",
+   "won": false,
+   "ante": 6.0,
+   "decisions": 163,
+   "max_log10_score": 4.266607953574509,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_stuntman",
+    "j_burglar",
+    "j_half",
+    "j_shoot_the_moon"
+   ]
+  },
+  {
+   "seed": "QZ6QGM9M",
+   "won": false,
+   "ante": 2.0,
+   "decisions": 48,
+   "max_log10_score": 2.963787827345555,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_wrathful_joker",
+    "j_green_joker"
+   ]
+  },
+  {
+   "seed": "GX28P6UX",
+   "won": true,
+   "ante": 9.0,
+   "decisions": 281,
+   "max_log10_score": 5.730542459537954,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_green_joker",
+    "j_supernova",
+    "j_constellation",
+    "j_ramen",
+    "j_card_sharp"
+   ]
+  },
+  {
+   "seed": "JR7248MP",
+   "won": false,
+   "ante": 3.0,
+   "decisions": 49,
+   "max_log10_score": 2.8169038393756605,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_runner"
+   ]
+  },
+  {
+   "seed": "NQ82SGWU",
+   "won": false,
+   "ante": 1.0,
+   "decisions": 9,
+   "max_log10_score": 2.093421685162235,
+   "hit_naneinf": false,
+   "jokers": []
+  },
+  {
+   "seed": "T4ZMK8IB",
+   "won": false,
+   "ante": 4.0,
+   "decisions": 90,
+   "max_log10_score": 3.53655844257153,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_wrathful_joker",
+    "j_todo_list",
+    "j_ice_cream"
+   ]
+  },
+  {
+   "seed": "EUCGF8IK",
+   "won": false,
+   "ante": 2.0,
+   "decisions": 46,
+   "max_log10_score": 2.9552065375419416,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_mail",
+    "j_rocket",
+    "j_jolly"
+   ]
+  },
+  {
+   "seed": "NXUMLKZA",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 131,
+   "max_log10_score": 4.094121595840561,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_supernova",
+    "j_green_joker",
+    "j_abstract",
+    "j_card_sharp"
+   ]
+  },
+  {
+   "seed": "WMGLMZDJ",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 171,
+   "max_log10_score": 4.276323911020188,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_abstract",
+    "j_blue_joker",
+    "j_gros_michel",
+    "j_seeing_double",
+    "j_rough_gem"
+   ]
+  },
+  {
+   "seed": "E2AAY5ZE",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 152,
+   "max_log10_score": 3.8771408897848207,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_swashbuckler",
+    "j_rocket",
+    "j_crafty",
+    "j_juggler",
+    "j_blackboard"
+   ]
+  },
+  {
+   "seed": "HJI6TPLI",
+   "won": false,
+   "ante": 4.0,
+   "decisions": 171,
+   "max_log10_score": 3.829946695941636,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_abstract",
+    "j_riff_raff",
+    "j_supernova"
+   ]
+  },
+  {
+   "seed": "SIHWPNKR",
+   "won": false,
+   "ante": 5.0,
+   "decisions": 166,
+   "max_log10_score": 3.90036712865647,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_mystic_summit",
+    "j_cartomancer",
+    "j_riff_raff"
+   ]
+  },
+  {
+   "seed": "FD9VBADR",
+   "won": false,
+   "ante": 4.0,
+   "decisions": 87,
+   "max_log10_score": 3.8211203237768236,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_hanging_chad",
+    "j_jolly",
+    "j_egg",
+    "j_duo"
+   ]
+  },
+  {
+   "seed": "YYPK3AQE",
+   "won": false,
+   "ante": 7.0,
+   "decisions": 265,
+   "max_log10_score": 4.5948564340501585,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_even_steven",
+    "j_green_joker",
+    "j_burglar",
+    "j_square",
+    "j_photograph"
+   ]
+  },
+  {
+   "seed": "BW9QF3DZ",
+   "won": false,
+   "ante": 4.0,
+   "decisions": 128,
+   "max_log10_score": 3.866877814337499,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_raised_fist",
+    "j_rocket"
+   ]
+  },
+  {
+   "seed": "G9KGZMIH",
+   "won": false,
+   "ante": 7.0,
+   "decisions": 210,
+   "max_log10_score": 4.79171871237717,
+   "hit_naneinf": false,
+   "jokers": []
+  },
+  {
+   "seed": "ETUJV3GY",
+   "won": false,
+   "ante": 6.0,
+   "decisions": 217,
+   "max_log10_score": 4.3379382185842,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_abstract",
+    "j_certificate",
+    "j_supernova",
+    "j_seeing_double"
+   ]
+  },
+  {
+   "seed": "AFD6PG89",
+   "won": false,
+   "ante": 2.0,
+   "decisions": 37,
+   "max_log10_score": 2.651278013998144,
+   "hit_naneinf": false,
+   "jokers": [
+    "j_bull",
+    "j_hologram"
+   ]
+  }
+ ]
+}

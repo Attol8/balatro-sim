@@ -1,0 +1,318 @@
+\documentclass[10pt]{article}
+% To compile with the official TMLR style, place tmlr.sty next to main.tex and uncomment:
+% \usepackage{tmlr}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{natbib}
+
+% Toggle double-blind anonymization with a single line:
+%   \anonymousfalse -> arXiv preprint (shows author name & email)
+%   \anonymoustrue  -> double-blind TMLR submission
+\newif\ifanonymous
+\anonymousfalse
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+
+\title{Balatro-Sim: Breaking the Shop Bottleneck with Asymmetric RL,\\
+Test-Time Search, and Endless Scaling}
+
+\ifanonymous
+  \author{Anonymous Authors \\ Under review at Transactions on Machine Learning Research (TMLR)}
+\else
+  \author{Jacopo Attolini \\ \texttt{jacopoattolini@gmail.com}}
+\fi
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Roguelike deckbuilders combine partial observability, compounding economies, and long decision horizons under sparse rewards. In \emph{Balatro}, prior peer-reviewed reinforcement learning (RL) stalls near Ante~3 of~8 due to shop planning failure. We present \textsc{Balatro-Sim}, a bit-exact Rust simulator of Balatro~v1.0.1o verified at zero divergence on the live Steam client through Ante~12 Endless mode ($367/367$ actions), paired with a compact asymmetric entity-transformer actor-critic ($0.54\text{M}$ parameters) and risk-gated 2-ply information-set search. Our generalist reaches $90.8\%$ White Stake win rate across all 15 decks, while a forensic audit traces Gold Stake collapse to a $4.5\times$ Rental-economy cliff and passive cash hoarding. Controlled ablations isolate five reproducible RL and search pitfalls, including a survival-shaping trap and curriculum win dilution. On untouched \texttt{test} panels, risk-gated 2-ply search nearly doubles pooled Gold Stake wins ($9.38\% \to 17.19\%$, $n=128$, $p=0.0213$) at $2.13\times$ lower compute than un-gated search. On Plasma Deck Endless mode with an 89-bin HL-Gauss critic, search lifts Ante-8 wins ($71.9\% \to 89.1\%$, $p=0.0127$), boosts Ante~12+ runs $3.6\times$ ($p=4\times 10^{-5}$), and raises median hand scores $15.5\times$ (peaking at $1.34\times 10^9$ on \texttt{test} and $6.03\times 10^{10}$ greedy on \texttt{dev}).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Perfect-information board games such as Chess and Go \citep{silver2018alphazero} and imperfect-information poker \citep{brown2019pluribus} have long served as benchmarks for reinforcement learning (RL) and search. Modern roguelike deckbuilders---exemplified by \emph{Slay the Spire} and \emph{Balatro}---pose a structurally different challenge: a single run spans $200$--$1{,}400$ coupled decisions alternating between tactical hand execution and strategic economy management (purchasing, selling, swapping, and reordering synergistic multipliers called \emph{Jokers}, opening randomized booster packs, compounding interest, and deciding when to skip rounds). Early shop mistakes compound silently and cause defeat several Antes later, creating a severe credit-assignment bottleneck under sparse win/loss outcomes.
+
+In \emph{Balatro}, difficulty scales across eight \emph{Stakes} culminating in \emph{Gold Stake}, which combines $3\times$ late-game blind targets, reduced discards, un-sellable \emph{Eternal} Jokers, 5-round \emph{Perishable} Jokers, and \emph{Rental} Jokers draining $\$3$ every round. Beyond clearing Ante~8, \emph{Endless Mode} scales blind targets super-exponentially through Ante~38 (where Ante~39 overflows IEEE-754 double precision to \texttt{NaN}), rewarding players who assemble multiplicative retrigger engines capable of single-hand scores beyond $10^9$--$10^{308}$ (\texttt{naneinf}).
+
+To date, the only peer-reviewed RL study on Balatro \citep{periasami2026balatro} trained a decoupled two-policy PPO agent on a fast Rust simulator; while clearing Blind~1 at $>99\%$, it plateaued near mean Ante~$3$ out of~$8$ on standard White Stake due to shop planning failure. Meanwhile, zero-learning heuristic baselines that always play the highest expected-value (EV) hand without shop planning score $0.0\%$ wins and die at mean Ante~$1.05$--$1.54$. What actually causes RL policies to stall in the shop, which training interventions help versus silently backfire, how much test-time search compute can repair shop myopia under strict public information, and how agents behave when tasked with open-ended Endless scaling remain largely unexplored in the peer-reviewed literature.
+
+We investigate these questions systematically across two complementary tracks---\textbf{Track~A: High-Difficulty Gold Stake Mastery and Test-Time Compute Scaling} and \textbf{Track~B: Endless High-Score Scaling}---grounded in a clean-room bit-exact simulator and strict untouched \texttt{test} evaluation. Our contributions are:
+
+\begin{enumerate}
+  \item \textbf{Bit-exact simulator with live-client parity (\S\ref{sec:sim}):} \textsc{Balatro-Sim}, a vectorized Rust implementation of Balatro~v1.0.1o ($\sim 8{,}500$--$10{,}300$ decisions/s end-to-end including policy inference and PPO updates) reproducing LuaJIT arithmetic quirks through Ante~39, verified by $24/24$ automated parity and zero-leakage tests plus lockstep execution against the unmodified Steam client through Ante~12 Endless ($367/367$ actions, $0$ divergences).
+  \item \textbf{Forensic diagnosis of the Shop Bottleneck and controlled failure-mode science (\S\ref{sec:diagnosis}--\ref{sec:ablations}):} Across $1{,}920$ generalist games and a $480$-game Gold Stake autopsy, we pinpoint a $4.5\times$ Orange-to-Gold Rental cliff where greedy policies die in Antes~1--5 hoarding $\$20.3$ with $0.00\%$ full-slot \texttt{SWAP} usage. Controlled ablations isolate five reproducible RL and search pitfalls: the \emph{survival-shaping trap}, \emph{synthetic curriculum win dilution}, \emph{unwarmed critic-shock collapse}, \emph{search reward/discount misalignment}, and \emph{un-gated in-blind search noise}.
+  \item \textbf{Asymmetric RL + risk-gated 2-ply information-set search (\S\ref{sec:method}, \S\ref{sec:scaling}):} Combining a compact unified entity transformer ($0.54\text{M}$--$3.61\text{M}$ parameters), a privileged training critic, and common-random-number (CRN) 2-ply shop search with lethal-blind risk gating yields a statistically significant Gold Stake jump on untouched \texttt{test} seeds ($9.38\% \to 17.19\%$ pooled across Red and Blue decks, $n=128$, exact McNemar $p=0.0213$), outperforming un-gated deep search ($14.84\%$) at $2.13\times$ speedup using only $16\text{M}$--$96\text{M}$ training steps.
+  \item \textbf{First systematic Endless Mode RL + search benchmark (\S\ref{sec:endless}):} Using an 89-bin HL-Gauss distributional critic over $[-0.1, 22.0]$ on Plasma Deck, paired 2-ply search on untouched \texttt{test} seeds ($n=64$) lifts Ante-8 win rate from $71.9\%$ to $89.1\%$ ($p=0.0127$), boosts Ante~12+ frequency $3.6\times$ ($10.9\% \to 39.1\%$, $p=4\times 10^{-5}$), multiplies median hand score $15.5\times$, and consistently assembles \texttt{Blueprint} copier engines ($4/4$ Ante-13 runs), while quantifying the Win-Rate versus Score Pareto frontier.
+  \item \textbf{Seed-level replay anatomy and open-source benchmark release (\S\ref{sec:cases}, \S\ref{sec:limitations}):} We dissect exact paired trajectories (including a $113\times$ score leap on identical Plasma seed \texttt{IQWWCEXF}) and release our clean-room Rust engine, RL/search stack, parity suite, checkpoints, and SHA-256 seed panels without redistributing any proprietary game assets\ifanonymous{} (repository anonymized during double-blind review)\else{} at \url{https://github.com/Attol8/balatro-sim} \citep{attolini2026balatrosim}\fi.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{AI for Balatro.} \citet{periasami2026balatro} introduced a fast Rust Balatro simulator and a decoupled two-policy PPO architecture separating tactical blind play from strategic shop management, achieving $>99\%$ Blind~1 clear rate yet plateauing near mean Ante~$3/8$ on standard White Stake. \texttt{BalatroBench} \citep{balatrobench2025} benchmarks tool-assisted frontier LLMs on progression and token cost over small run counts, whereas our sub-millisecond neural policies enable paired 64--128-seed statistical evaluation with exact Wilson confidence intervals and McNemar tests across White through Gold Stake and Endless Mode.
+
+\textbf{Roguelike Deckbuilders and Imperfect-Information Search.} \citet{chen2026alphadefect} (\emph{AlphaDefect}) achieved expert-level $62$--$80\%$ Ascension-10 win rates in \emph{Slay the Spire 2} using a single unified PPO network over structured entity records, pre-computed public-information consequences ($+8.3$ percentage points in ablation), and information-set test-time search---requiring $1.3$--$6.7$ billion decisions per character. Our unified entity-transformer design adopts the same single-network and public-consequence principles at $\sim 50\times$--$100\times$ lower training compute ($16\text{M}$--$96\text{M}$ steps per specialist), and extends test-time search with lethal-blind risk gating and unbiased public-value 2-ply shop expansion. Related deckbuilder studies include set-action SAC for \emph{Dominion} \citep{gerigk2023dominion} and long-horizon LLM evaluation in \emph{SpireBench} \citep{lowe2026spirebench}.
+
+\textbf{RL Foundations.} Our training and search pipeline builds on PPO \citep{schulman2017ppo}, asymmetric privileged actor-critic learning \citep{pinto2018asymmetric}, Expert Iteration \citep{anthony2017thinking}, group-relative policy optimization \citep{shao2024deepseekmath,liu2025drgrpo}, and HL-Gauss categorical value learning \citep{farebrother2024stop}, which proves essential for stabilizing value targets across multi-order-of-magnitude Endless returns.
+
+\section{Environment, Parity Verification, and Public-Information Contract}
+\label{sec:sim}
+
+\textbf{Bit-Exact Vectorized Rust Simulator (\textsc{Balatro-Sim}).} Our clean-room Rust engine reimplements Balatro~v1.0.1o (Steam build 17459173) and exposes a zero-copy vectorized PyO3 interface (\texttt{balatro\_env.VecEnv}) achieving $8{,}500$--$10{,}300$ decisions/s end-to-end (including policy inference and PPO optimization across $2{,}048$ parallel environments) on a single workstation APU (AMD Ryzen AI Max+ 395 / Radeon 8060S). Parity is verified against the unmodified game's LuaJIT reference across all 15 decks, 8 stakes, 150 Jokers, vouchers, blinds, consumables, and booster packs. Notably, past Ante~20 standard IEEE-754 \texttt{powf} diverges from LuaJIT's integer-exponentiation loop (\texttt{powi}) in \texttt{get\_blind\_amount}; our engine reproduces all 12 LuaJIT scaling and rounding steps verbatim through Ante~38 and Ante~39 \texttt{NaN} termination.
+
+\textbf{Strict Public-Information Contract.} To enforce fair play without hidden-state leakage, the policy observes only player-visible entities encoded as $T \in \{40, 44\}$ variable-length tokens in $\mathbb{R}^{64}$ (global economy/ante state, blind choices and tags, dealt hand cards, owned Jokers, consumables, shop/pack offers, vouchers, and top-24 EV-ranked legal play candidates), plus two pre-computed public-information readiness ratios in Shop and Buffoon Pack states: $\log_{10}(\mathrm{EV}_{\text{round}} / \mathrm{target}_{\text{next}}) / 2$ and $\log_{10}(\mathrm{EV}_{\text{round}} / \mathrm{target}_{\text{boss}}) / 2$. Hidden information (draw-pile order, face-down card identities, future shop/pack RNG streams) is strictly isolated inside $20$ privileged tokens observed \emph{only} by the training critic $V_\phi$. Our automated test suite ($24/24$ passing, including \texttt{policy\_view\_has\_no\_hidden\_information}) verifies that resampling hidden state leaves the policy observation tensor byte-identical.
+
+\textbf{Factored Masked Action Space.} Each decision is factored into: (1) an action type $a_{\text{type}} \in \{0,\dots,14\}$ (\texttt{play}, \texttt{discard}, \texttt{select}, \texttt{skip}, \texttt{reroll\_boss}, \texttt{buy}, \texttt{reroll}, \texttt{next\_round}, \texttt{sell}, \texttt{pack\_pick}, \texttt{pack\_skip}, \texttt{use}, \texttt{buy\_and\_use}, \texttt{move\_joker}, and an atomic \texttt{swap} action that sells a chosen Joker and immediately purchases a shop Joker when slots are full), (2) a legal token pointer $a_{\text{ptr}} \in \{0,\dots,T-1\}$, and (3) a constrained variable-cardinality subset $a_{\text{sel}} \in \{0,1\}^T$ (for discards, multi-card Tarots, and Joker swaps) sampled autoregressively with exact feasibility masking.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figs/fig1_arch.pdf}
+\caption{Overview of the \textsc{Balatro-Sim} method. \textbf{(a) Training:} The Rust \texttt{VecEnv} splits state into public tokens (blue, visible to $\pi_\theta$) and $20$ privileged tokens (amber dashed, visible only to critic $V_\phi$, which uses scalar targets for Gold Stake or 89-bin HL-Gauss for Endless). \textbf{(b) Test Time:} $V_\phi$ is discarded; a lethal-blind risk gate routes safe hands ($\sim 33\%$) straight to greedy play ($c_0$), while high-leverage Shop/Pack and lethal states expand $K$ canonicalized candidates across $M$ resampled CRN worlds with deterministic 2-ply shop follow-ups ($r_2 + \gamma V^{\text{pub}}_\theta$) and lower-confidence selection.}
+\label{fig:arch}
+\end{figure}
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Unified Entity Transformer, Asymmetric Critic, and Stabilization}
+
+Both policy $\pi_\theta$ and critic $V_\phi$ employ pre-LN Transformer encoders over entity tokens ($d=128, L=2$, $539\text{k}$ policy parameters for fast specialists and generalists; $d=256, L=4$, $3.61\text{M}$ parameters for scaled generalists). The policy jointly trains an auxiliary public-state value head $V^{\text{pub}}_\theta$ (loss weight $0.25$) used during test-time search, while the separate asymmetric critic $V_\phi$ attends jointly over all public tokens and the $20$ privileged tokens. For Ante-8 Gold Stake training we use round-level discounting ($\gamma = 0.995$ per blind, GAE $\lambda = 0.96$), rollout horizon $H=128$, minimal symmetric blind shaping ($r_{\text{blind}}=0.002$ awarded on both blind clears and strategic skips to avoid anti-skip bias, terminal win $r_{\text{win}}=1.0$), and exclude \texttt{move\_joker} from the entropy bonus to eliminate zero-cost rearrangement farming.
+
+\textbf{Policy-Freeze Critic Warmup.} When fine-tuning warm-started or distilled networks on a harder stake or new reward scale, uncalibrated critic residuals corrupt early policy gradients and trigger irreversible KL collapse. Splitting Adam into separate policy and critic parameter groups---freezing policy learning rate at $0$ for the first $\min(5, \max(1, W/2))$ iterations while boosting critic LR up to $4\times$, then linearly ramping policy LR to $\eta$---completely eliminates early critic-shock spikes.
+
+\textbf{89-Bin HL-Gauss Distributional Critic for Endless Mode.} In Endless Mode (max Ante~39), returns span $[0, 22]$ across Ante-8 victory ($+1.0$), Endless boss clears ($+0.25$/ante up to Ante~39), and a logarithmic high-score bonus ($+0.05$ per $+1.0$ increment in $\max \log_{10}(\text{hand\_score})$ above $6.0$, reaching $+15.1$ at \texttt{naneinf}). Standard scalar MSE regression destabilizes under rare high-score outliers; replacing scalar value regression with 89-bin HL-Gauss categorical cross-entropy \citep{farebrother2024stop} over $[-0.1, 22.0]$ on both $V_\phi$ and $V^{\text{pub}}_\theta$ enables stable credit assignment across $10+$ orders of magnitude.
+
+\subsection{Risk-Gated Adaptive 2-Ply Information-Set Search}
+
+At test time, we improve any trained policy strictly under public information using determinized rollouts with Common Random Numbers (CRN):
+\begin{enumerate}
+  \item \textbf{Pointerless Canonicalized Candidate Proposal:} At each searched state, we propose up to $K$ distinct legal actions: the greedy pick $c_0$, policy samples, and optional forced strategic shop candidates (\texttt{SKIP}, \texttt{REROLL}, \texttt{BUY}, \texttt{BUY\_AND\_USE}, \texttt{SWAP}). Crucially, pointerless actions (\texttt{SELECT}, \texttt{REROLL}, \texttt{NEXT\_ROUND}, \texttt{SKIP}) and \texttt{DISCARD} canonicalize unused dummy pointers to $0$ prior to deduplication, preventing masked pointer noise from crowding out genuine strategic alternatives.
+  \item \textbf{Paired CRN Lower-Confidence Selection:} Each candidate $c_i$ is evaluated across $M$ determinized worlds sharing identical resamples of hidden deck order and future RNG streams, rolled out for $D$ greedy policy steps plus leaf value $V^{\text{pub}}_\theta$ (exact training reward and discount $\gamma$). Candidate $i$ overrides greedy action $c_0$ only when its paired CRN advantage clears $z=1.0$ standard errors:
+  \[
+    i^\star = \arg\max_{i \in \{0,\dots,K-1\}} \Big(\bar{\Delta}_i - z \cdot \mathrm{SE}(\Delta_i)\Big), \qquad \Delta_{i,m} = R_{i,m} - R_{0,m}, \quad \Delta_{0,m} \equiv 0.
+  \]
+  \item \textbf{Risk-Gated Lethal-Blind Filtering:} In tactical \texttt{SelectingHand} states, greedy candidate $c_0$ is first screened across $M_g=4$ determinized worlds for up to $\min(8, D_h)$ steps. Whenever $c_0$ clears the active blind in \emph{all} $M_g$ worlds, full in-blind candidate search is skipped. This both accelerates evaluation by $>2\times$ and prevents finite-$M$ sampling variance from overriding safe greedy hand plays, concentrating compute on lethal blinds and high-leverage Shop/Pack/BlindSelect states.
+  \item \textbf{Unbiased Public-Value 2-Ply Shop Expansion:} Single-ply shop search systematically undervalues \texttt{REROLL} and multi-purchase turns because greedy rollouts frequently exit the shop immediately via \texttt{NEXT\_ROUND}. Whenever a root candidate $c_i$ leaves the agent inside a Shop or Booster Pack, we expand up to $K_2=3$ deterministic 2nd-ply follow-ups (\texttt{greedy}, \texttt{BUY}, \texttt{SWAP}, \texttt{BUY\_AND\_USE}, \texttt{NEXT\_ROUND}) one step and select the best follow-up strictly by immediate reward plus public value $r_2 + \gamma_2 V^{\text{pub}}_\theta(s_2)$ before resuming the shared-CRN rollout. Scoring ply~2 with deterministic $V^{\text{pub}}_\theta$ avoids optimizer's-curse bias toward staying in the shop.
+\end{enumerate}
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Strict \texttt{dev} vs.\ Untouched \texttt{test} Protocol.} All evaluation seeds are deterministically generated via SHA-256 of \texttt{(panel, deck, stake, index)}, disjoint from training RNG seeds. Every reported evaluation starts strictly from Ante~1 with zero restarts or curriculum states. All architecture, reward-shaping, curriculum, and search-flag iterations used \texttt{dev} panels; all headline Gold Stake and Endless Mode numbers are evaluated once on untouched \texttt{test} panels ($n=128$ greedy; $n=64$ paired per deck for test-time search).
+
+\textbf{Statistical Rigor and Compute Budget.} We report exact 95\% Wilson confidence intervals for proportions, exact two-sided McNemar binomial $p$-values on paired identical seeds (reporting rescued vs.\ lost counts $b/a$), mean Ante reached, distinct Jokers present in winning runs, and Endless $\log_{10}(\text{hand\_score})$ quantiles. Generalist sweeps evaluate $32$ seeds per pair across $15 \text{ decks} \times 4 \text{ stakes} = 1{,}920$ games. Track~A specialists train locally on a single AMD Radeon 8060S APU ($0$ cloud cost: $16.0\text{M}$ steps / $30\text{m}$ for \texttt{ppo-blue-gold}; $95.9\text{M}$ steps / $3\text{h}$ for \texttt{ppo-red-gold-v2}). Track~B Endless (\texttt{ppo-plasma-endless}) trains for $3\text{h}$ ($52.4\text{M}$ steps, $7.37$ Colab Compute Units) on a single NVIDIA L4 GPU.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Generalist White-Stake Mastery and Forensic Diagnosis of the Shop Bottleneck}
+\label{sec:diagnosis}
+
+Table~\ref{tab:main} situates our models against zero-learning baselines and prior peer-reviewed RL \citep{periasami2026balatro}. On untouched \texttt{test} panels ($n=128$), uniform \texttt{random} play and a strong tactical \texttt{greedy-EV} baseline (which always plays the highest-EV legal hand from the 24-candidate set but skips shop purchases) both win $0.0\%$ across all decks and stakes, dying at mean Ante $1.00$--$1.54$. Prior two-policy RL \citep{periasami2026balatro} clears Blind~1 but stalls near Ante~$3/8$. In contrast, our compact $0.54\text{M}$ unified entity-transformer generalist (\texttt{m9-exit-g1}) reaches $90.8\%$ White Stake win rate across all 15 decks ($41.72\%$ overall across $1{,}920$ games) without search, while our $3.61\text{M}$ generalist (\texttt{m11-d256-ppo2}) reaches $41.56\%$ overall and $7.71\%$ across all 15 decks on Gold Stake.
+
+\begin{table}[t]
+\centering
+\caption{Win rates (\%) across zero-learning baselines, prior work, 15-deck generalists (\texttt{dev}, $1{,}920$ games), and single-deck specialists on untouched \texttt{test} panels ($n=128$ greedy; $n=64$ paired search). Mean Ante shown in parentheses where win rate is $0\%$.}
+\label{tab:main}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model / System} & \textbf{Scope (Panel)} & \textbf{Search} & \textbf{White} & \textbf{Black} & \textbf{Purple} & \textbf{Gold} \\
+\midrule
+\texttt{random} Baseline & \texttt{b\_red} / \texttt{b\_blue} (\texttt{test}, $n{=}128$) & No & 0.0 (1.02) & -- & -- & 0.0 (1.01) \\
+\texttt{greedy-EV} (Top-EV hand, no shop) & \texttt{b\_red} / \texttt{b\_blue} (\texttt{test}, $n{=}128$) & No & 0.0 (1.11) & -- & -- & 0.0 (1.11) \\
+\citet{periasami2026balatro} (EXAG '26) & Standard White & No & $\approx$Ante 3 & -- & -- & -- \\
+\midrule
+\texttt{m9-exit-g1} (Ours, $0.54\text{M}$) & 15 decks (\texttt{dev}, $1{,}920$) & No & 90.8 & 47.7 & 20.8 & 7.5 \\
+\texttt{m11-d256-distill} (Ours, $3.61\text{M}$) & 15 decks (\texttt{dev}, $1{,}920$) & No & 89.6 & 48.8 & 22.9 & 5.8 \\
+\texttt{m11-d256-ppo2} (Ours, $3.61\text{M}$) & 15 decks (\texttt{dev}, $1{,}920$) & No & 89.4 & 48.8 & 20.4 & 7.7 \\
+\midrule
+\texttt{ppo-red-gold-v2} ($95.9\text{M}$, 3h) & \texttt{b\_red} (\texttt{test}, $n{=}128$) & No & 90.6 & 42.2 & 24.2 & 6.25 \\
+\textbf{\texttt{ppo-red-gold-v2} + Med 2-Ply RG} & \texttt{b\_red} (\texttt{test}, $n{=}64$) & \textbf{Yes} & -- & -- & -- & \textbf{12.50} \\
+\midrule
+\texttt{ppo-blue-gold} ($16.0\text{M}$, 30m) & \texttt{b\_blue} (\texttt{test}, $n{=}128$) & No & 93.0 & 67.2 & 33.6 & 14.06 \\
+\textbf{\texttt{ppo-blue-gold} + Med 2-Ply RG} & \texttt{b\_blue} (\texttt{test}, $n{=}64$) & \textbf{Yes} & -- & -- & -- & \textbf{21.88} \\
+\bottomrule
+\end{tabular}
+\vspace{0.3em}
+\raggedright\footnotesize{Orange Stake greedy win rates on untouched \texttt{test} ($n=128$): $18.0\%$ (\texttt{ppo-red-gold-v2}, $85$ distinct winning Jokers across 5 stakes) and $21.1\%$ (\texttt{ppo-blue-gold}, $102$ distinct winning Jokers). On \texttt{dev} ($n=64$), \texttt{ppo-red-gold-v2} improved Red Gold greedy from $3.12\%$ to $10.94\%$ ($3.5\times$) over 3h.}
+\end{table}
+
+\textbf{Why Does Gold Stake Collapse?} Despite $>90\%$ White Stake mastery, Gold Stake win rates drop sharply. Profiling the generalist across all six stakes on Red Deck (\texttt{dev}, $n=64$; Figure~\ref{fig:diagnosis}, left) reveals that the bottleneck is not gradual difficulty scaling: win rate falls $4.5\times$ in a single step between Orange Stake ($14.1\%$, Perishable) and Gold Stake ($3.1\%$, Rental)---triggered solely by Rental Jokers draining $\$3$/round. Blue Deck's single extra hand per blind grants $+\$1$/round ($+\$24$ over 8 Antes) and immediately doubles Gold Stake win rates ($14.1\%$ vs.\ $6.25\%$ greedy on \texttt{test}).
+
+A forensic autopsy of $480$ greedy Gold Stake episodes identifies the behavioral mechanism behind this collapse: \textbf{$77\%$ of greedy losses occur in Antes~1--5 while the policy hoards an average of $\$20.3$ unspent cash, holds only $2.79$ Jokers, and executes $0/7{,}940$ ($0.00\%$) atomic \texttt{SWAP} actions.} Under sparse terminal rewards, RL learns conservative interest-hoarding and skips high-variance shop rerolls and Joker replacements needed to survive the Ante~3--6 scaling ramp.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figs/fig2_diagnosis.pdf}
+\caption{Forensic diagnosis of the Gold Stake shop bottleneck. \textbf{Left:} Red Deck generalist win rate across stakes (\texttt{dev}, $n=64$) exhibits a sharp $4.5\times$ Rental economy cliff between Orange ($14.1\%$) and Gold ($3.1\%$). \textbf{Right:} On Red Gold (\texttt{dev}, $n=128$), synthetic Ante-4 combo starts (\texttt{combo=0.15}) dilute sparse real-run wins and stall flat at $4.69\%$, whereas a pure real-run stake ladder (\texttt{combo=0.0}) climbs monotonically to $8.59\%$ ($10.94\%$ on $n=64$).}
+\label{fig:diagnosis}
+\end{figure}
+
+\subsection{Controlled Failure-Mode Science}
+\label{sec:ablations}
+
+Attempting to fix the shop bottleneck with standard RL heuristics frequently makes performance \emph{worse}. Table~\ref{tab:ablations} collects six controlled ablations isolating failure modes across reward shaping, curricula, optimization, and test-time search.
+
+\begin{table}[t]
+\centering
+\caption{Controlled ablations isolating reproducible RL training and test-time search failure modes.}
+\label{tab:ablations}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Ablation / Mechanism} & \textbf{Evaluation Panel} & \textbf{Baseline} & \textbf{Variant} & \textbf{Delta} \\
+\midrule
+\multicolumn{5}{l}{\emph{Reward Shaping \& Curriculum (Negative Controls)}} \\
+Dense blind shaping ($r_{\text{blind}}: 0.002 \to 0.015$) & 15-deck $\times$ 4-stake (\texttt{dev}, $1{,}920$) & 41.56\% (Gold 7.71\%) & 40.36\% (Gold 6.04\%) & $-1.20$ / $-1.67$ \\
+GRPO Ante tiebreak ($\alpha_{\text{ante}}: 0 \to 0.15$) & \texttt{b\_blue/Gold} (\texttt{dev}, $n{=}64$) & 14.06\% & 6.25\% & $-7.81$ \\
+Real-run ladder vs.\ synthetic combo starts & \texttt{b\_red/Gold} (\texttt{dev}, $n{=}128$) & 4.69\% (flat @ 60m) & 8.59\% (@ 180m) & $+3.90$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Optimization \& Offline Policy Improvement}} \\
+Policy-freeze critic warmup ($d{=}256, L{=}4$) & 15-deck $\times$ 4-stake (\texttt{dev}, $1{,}920$) & 37.24\% (Gold 3.12\%) & 41.56\% (Gold 7.71\%) & $+4.32$ / $+4.59$ \\
+Tight-KL Expert Iteration ($\mathrm{KL}\approx 0.015$) & 15-deck $\times$ 4-stake (\texttt{dev}, $1{,}920$) & 41.04\% (White 89.0\%) & 41.72\% (White 90.8\%) & $+0.68$ / $+1.88$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Test-Time Search Engineering}} \\
+Search reward/$\gamma$ alignment ($0.02\to 0.002, \gamma .995$) & \texttt{b\_blue/Gold} (\texttt{dev}, $n{=}16$) & 18.75\% (Ante 4.94) & 43.75\% (Ante 5.69) & $+25.00$ \\
+Pointerless action dedup + \texttt{--try\_reroll} & 3-deck Gold (\texttt{dev}, $n{=}96$) & 22.92\% (1152s) & 23.96\% (1082s) & $+1.04$ (faster) \\
+\textbf{Risk-Gated vs.\ Full Deep 2-Ply Search} & \textbf{Pooled Gold (\texttt{test}, $n{=}128$)} & \textbf{14.84\% (16.4s/g)} & \textbf{17.19\% (7.7s/g)} & \textbf{$+2.35$ ($2.13\times$ faster)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{The Survival-Shaping Trap:} Raising per-blind shaping from $0.002$ to $0.015$ or adding an Ante-reached tiebreak ($\alpha_{\text{ante}}=0.15$) in Same-Seed Dr.~GRPO consistently increased mid-run survival while \emph{degrading} Ante-8 Gold Stake win rates ($7.71\% \to 6.04\%$ and $14.06\% \to 6.25\%$). Agents exploited dense survival rewards by buying flat Rental/Perishable crutches that clear Antes~2--5 yet collapse against Ante~8's $400\text{k}$--$1.2\text{M}$ Boss thresholds.
+  \item \textbf{Synthetic Curriculum Win Dilution:} When the real Gold Stake baseline win rate is only $4.7\%$, injecting $15\%$ pre-built Ante-4 combo starts (\texttt{combo\_start\_frac=0.15}) caused synthetic starts to supply $>55\%$ of all positive win signals in PPO minibatches, freezing real-run learning completely at $4.69\%$ for $60$ minutes (Figure~\ref{fig:diagnosis}, right). Setting \texttt{combo\_start\_frac=0.0} and staging a pure real-run difficulty ladder (\texttt{Purple/Orange/Gold} $\to$ \texttt{Orange/Gold} $\to$ \texttt{Gold}) restored monotonic improvement ($4.69\% \to 5.47\% \to 7.81\% \to 8.59\%$ on $n=128$, reaching $31$ distinct winning Jokers led by \texttt{Hologram} with zero monoculture).
+  \item \textbf{Search Reward/Discount Alignment and Lethal-Blind Risk Gating:} Evaluating search rollouts with misaligned rewards ($r_{\text{blind}}=0.02$ instead of $0.002$) caused search to prioritize short-term blind survival over shop scaling; aligning search rewards and $\gamma=0.995$ verbatim with training immediately lifted win rate by $+25.0$ percentage points ($18.75\% \to 43.75\%$ on \texttt{dev} $n=16$). Crucially, on untouched \texttt{test} Gold Stake ($n=128$ pooled), enabling lethal-blind risk gating (\texttt{--risk\_gate}) not only ran \textbf{$2.13\times$ faster} ($7.72\text{s}$ vs.\ $16.44\text{s}$/game, skipping $31$--$36\%$ of searchable states), it also achieved a \textbf{higher win rate} ($17.19\%$ vs.\ $14.84\%$) because skipping guaranteed-clear hands eliminated noisy finite-$M$ search overrides on tactical plays.
+\end{itemize}
+
+\subsection{Breaking Through on Untouched \texttt{test} Gold Stake with Test-Time Search}
+\label{sec:scaling}
+
+Figure~\ref{fig:scaling} and Table~\ref{tab:scaling} present our full paired test-time compute scaling sweep on untouched \texttt{test} Gold Stake seeds ($n=64$ per deck, $n=128$ pooled). Across both Red and Blue decks, 2-ply information-set search consistently lifts win rate, mean Ante, median hand score, and Joker diversity:
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figs/fig3_scaling.pdf}
+\caption{Test-time compute scaling on untouched \texttt{test} Gold Stake panels ($n=64$ paired seeds per deck; $n=128$ pooled). \textbf{Left:} Risk-Gated Med 2-Ply ($6.9$--$8.5\text{s}$/game) achieves the highest win rates ($21.9\%$ Blue, $12.5\%$ Red; pooled $9.38\% \to 17.19\%$, exact McNemar $p=0.0213$), outperforming un-gated Deep T3 ($16.4\text{s}$/game) at less than half the compute. Error bars show 95\% Wilson CIs. \textbf{Right:} Mean Ante rises steadily with search budget, reaching $+1.05$ Antes on Blue Gold ($4.89 \to 5.94$).}
+\label{fig:scaling}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Paired test-time compute scaling on untouched \texttt{test} Gold Stake ($n=64$ per deck; pooled $n=128$). Exact two-sided McNemar $p$-values compare each search configuration against Greedy on identical seeds.}
+\label{tab:scaling}
+\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Deck / Policy} & \textbf{Search Budget} & \textbf{Sec/Game} & \textbf{Win \% [95\% CI]} & \textbf{Mean Ante} & \textbf{Med $\log_{10}$} & \textbf{Win Jokers} & \textbf{McNemar $p$} \\
+\midrule
+\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & Greedy ($0\text{s}$) & 0.03 & 6.25 [2.5, 15.0] & 4.70 & 3.98 & 17 & -- \\
+\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & Fast RG ($K{=}4, M{=}4, 1\text{-ply}$) & 2.52 & 10.94 [5.4, 20.9] & \textbf{5.27} & 4.15 & 24 & 0.375 \\
+\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & \textbf{Med 2-Ply RG ($K{=}6, M{=}8$)} & \textbf{6.94} & \textbf{12.50 [6.5, 22.8]} & 5.09 & 4.13 & \textbf{28} & 0.219 \\
+\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & Deep 2-Ply RG ($K{=}8, M{=}12$) & 15.91 & 10.94 [5.4, 20.9] & 5.22 & 4.24 & 25 & 0.375 \\
+\texttt{b\_red} (\texttt{ppo-red-gold-v2}) & Full T1 / T2 / T3 (No RG) & 1.7 / 5.3 / 16.1 & 6.25 / 9.38 / 10.94 & 4.48 / 4.81 / 5.20 & 3.88 / 4.13 / \textbf{4.28} & 19 / 22 / 21 & 0.453 (T3) \\
+\midrule
+\texttt{b\_blue} (\texttt{ppo-blue-gold}) & Greedy ($0\text{s}$) & 0.04 & 12.50 [6.5, 22.8] & 4.89 & 3.97 & 26 & -- \\
+\texttt{b\_blue} (\texttt{ppo-blue-gold}) & Fast RG ($K{=}4, M{=}4, 1\text{-ply}$) & 2.23 & 14.06 [7.6, 24.6] & 5.23 & 4.14 & 24 & 1.000 \\
+\texttt{b\_blue} (\texttt{ppo-blue-gold}) & \textbf{Med 2-Ply RG ($K{=}6, M{=}8$)} & \textbf{8.50} & \textbf{21.88 [13.5, 33.4]} & 5.47 & 4.21 & \textbf{39} & 0.109 \\
+\texttt{b\_blue} (\texttt{ppo-blue-gold}) & Full T1 / T2 (No RG) & 1.9 / 6.6 & 12.50 / 17.19 & 5.58 / 5.45 & 4.18 / 4.17 & 25 / 34 & 0.549 (T2) \\
+\texttt{b\_blue} (\texttt{ppo-blue-gold}) & Full T3 Deep 2-Ply (No RG) & 16.80 & 18.75 [11.1, 30.0] & \textbf{5.94} & \textbf{4.31} & 38 & 0.289 \\
+\midrule
+\textbf{Pooled Gold ($n{=}128$)} & Greedy ($0\text{s}$) & 0.04 & 9.38 [5.4, 15.7] & 4.80 & -- & -- & -- \\
+\textbf{Pooled Gold ($n{=}128$)} & \textbf{Med 2-Ply RG (13 vs.\ 3)} & \textbf{7.72} & \textbf{17.19 [11.6, 24.7]} & 5.28 & -- & -- & \textbf{0.0213} \\
+\textbf{Pooled Gold ($n{=}128$)} & Full T3 Deep 2-Ply (11 vs.\ 4) & 16.44 & 14.84 [9.7, 22.0] & \textbf{5.57} & -- & -- & 0.1185 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three clear trends emerge from Table~\ref{tab:scaling}: (1) \textbf{Statistically significant Gold Stake rescue:} On pooled untouched \texttt{test} seeds ($n=128$), Med 2-Ply RG nearly doubles win rate ($9.38\% \to 17.19\%$, $13$ seeds rescued vs.\ $3$ lost, exact two-sided McNemar $p=0.0213$, one-sided $p=0.0106$), lifting Red Gold $2.0\times$ ($6.25\% \to 12.50\%$) and Blue Gold $1.75\times$ ($12.50\% \to 21.88\%$, $8$ vs.\ $2$ rescues). (2) \textbf{Broadening build diversity:} Distinct Jokers appearing in winning runs expand substantially under Med 2-Ply RG ($17 \to 28$ on Red; $26 \to 39$ on Blue), confirming that search explores synergistic economy lines rather than overfitting to one archetype. (3) \textbf{Compute-accuracy trade-off:} Un-gated Full T3 pushes mean Ante highest ($+1.05$ Antes on Blue Gold, $4.89 \to 5.94$), yet Risk-Gated Med 2-Ply converts more runs into Ante-8 victories in under half the wall-clock time because gating suppresses noisy in-blind overrides while focusing $2$-ply branching on shop turns.
+
+\subsection{Track B: Endless Mode Scaling and the Win-Rate vs.\ Score Pareto Frontier}
+\label{sec:endless}
+
+Table~\ref{tab:endless} and Figure~\ref{fig:endless} report our Endless Mode study on \texttt{b\_plasma / stake\_white} (max Ante~39), trained for $3$ hours ($52.4\text{M}$ steps) from \texttt{m9-exit-g1} using our 89-bin HL-Gauss distributional critic.
+
+\begin{table}[t]
+\centering
+\caption{Track~B Endless Mode scaling on \texttt{b\_plasma / stake\_white} across fresh unseen seeds (zero curriculum starts). Bottom block reports paired untouched \texttt{test} seeds ($n=64$) comparing Greedy vs.\ 2-Ply Search.}
+\label{tab:endless}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Checkpoint / Mode (Panel)} & \textbf{Seeds} & \textbf{Ante-8 Win} & \textbf{Mean Ante} & \textbf{Ante 12+} & \textbf{Med $\log_{10}$} & \textbf{Peak $\log_{10}$} & \textbf{Peak Hand} \\
+\midrule
+\texttt{greedy-EV} Baseline (\texttt{test}) & 128 & 0.0\% & 1.54 & 0 (0.0\%) & 3.11 & 3.38 & $2.40\times 10^3$ \\
+\texttt{m9-exit-g1} Baseline (\texttt{dev}, Greedy) & 64 & 78.1\% & 9.36 & -- & -- & -- & -- \\
+\texttt{ppo-plasma-endless} @ 60m (\texttt{dev}, Greedy) & 128 & 80.5\% & 9.52 & 8 (6.3\%) & 5.58 & 9.04 & $1.10\times 10^9$ \\
+\texttt{ppo-plasma-endless} @ 120m (\texttt{dev}, Greedy) & 128 & 71.1\% & 9.02 & 11 (8.6\%) & 5.39 & \textbf{10.78} & $\mathbf{6.03\times 10^{10}}$ \\
+\texttt{ppo-plasma-endless} @ 180m (\texttt{dev}, Greedy) & 128 & 78.1\% & 9.60 & 19 (14.8\%) & 5.83 & 9.78 & $6.03\times 10^9$ \\
+\midrule
+\texttt{ppo-plasma-endless} @ 180m (\texttt{test}, Greedy) & 128 & 74.2\% & 9.61 & 16 (12.5\%) & 5.85 & 9.03 & $1.07\times 10^9$ \\
+\texttt{ppo-plasma-endless} @ 180m (\texttt{test}, Greedy) & 64 & 71.9\% & 9.38 & 7 (10.9\%) & 5.65 & 8.48 & $3.02\times 10^8$ \\
+\textbf{\texttt{ppo-plasma-endless} + 2-Ply Search (\texttt{test})} & \textbf{64} & \textbf{89.1\%}$^\dagger$ & \textbf{10.72} & \textbf{25 (39.1\%)}$^\ddagger$ & \textbf{6.84} & \textbf{9.13} & $\mathbf{1.34\times 10^9}$ \\
+\bottomrule
+\end{tabular}
+\vspace{0.3em}
+\raggedright\footnotesize{$^\dagger$Exact paired McNemar vs.\ Greedy ($n=64$): $14$ vs.\ $3$ ($p=0.0127$). $^\ddagger$Ante~12+ paired McNemar: $19$ vs.\ $1$ ($p=4\times 10^{-5}$); Ante~11+ jumps $26 \to 45/64$ ($70.3\%$); Ante~13 jumps $0 \to 4/64$ ($4/4$ contain \texttt{Blueprint}). Search uses $K{=}6, M{=}8, D{=}25$, hand $4/6/14$, 2-ply ($45.7\text{s}$/game). Separate training-curriculum rollouts reached $\log_{10}=29.58$ ($3.80\times 10^{29}$).}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figs/fig4_endless.pdf}
+\caption{Paired Track~B Plasma Endless scaling on untouched \texttt{test} seeds ($n=64$). \textbf{Left:} 2-ply search dramatically shifts the winning Ante distribution rightward, lifting Ante~12+ frequency $3.6\times$ ($7 \to 25/64$, exact McNemar $p=4\times 10^{-5}$) and unlocking $4$ Ante-13 runs (all assembling \texttt{Blueprint}). \textbf{Right:} Single-hand score jumps $15.5\times$ at the median ($\log_{10}: 5.65 \to 6.84$) and $+0.86$ $\log_{10}$ on average across identical seeds.}
+\label{fig:endless}
+\end{figure}
+
+\textbf{Massive Test-Time Endless Gains and Emergent Copier Engines.} On paired untouched \texttt{test} seeds ($n=64$), 2-ply search produces our largest gains across the entire benchmark: Ante-8 win rate climbs from $71.9\%$ ($46/64$, CI $[59.9, 81.4]$) to \textbf{$89.1\%$} ($57/64$, CI $[79.1, 94.6]$, exact McNemar $p=0.0127$), mean Ante rises $+1.34$ ($9.38 \to 10.72$), Ante~11+ runs jump from $26/64$ ($40.6\%$) to $45/64$ ($70.3\%$), and \textbf{Ante~12+ runs increase $3.6\times$ from $7/64$ ($10.9\%$) to $25/64$ ($39.1\%$, $19$ vs.\ $1$, exact McNemar $p=4\times 10^{-5}$)}. Median single-hand score leaps \textbf{$15.5\times$} ($4.47\times 10^5 \to 6.92\times 10^6$, $+1.19$ $\log_{10}$), with distinct winning Jokers rising from $23$ to $34$. Strikingly, \textbf{all $4/4$ Ante-13 runs} (\texttt{IQWWCEXF}, \texttt{56V345PZ}, \texttt{RQ5XHJIB}, \texttt{W22M2P7Y}) organically assembled \texttt{Blueprint} paired with compounding \texttt{xMult} scalers (\texttt{Hologram}, \texttt{Constellation}, \texttt{Vampire}, \texttt{Card Sharp}, \texttt{Baseball Card}).
+
+\textbf{Win-Rate vs.\ Score Pareto Frontier.} Tracking the greedy policy across training checkpoints on \texttt{dev} ($n=128$) quantifies a structural trade-off well known to human Balatro players: between 60m and 120m, Ante-8 win rate dipped ($80.5\% \to 71.1\%$) as the policy took greedier early economic lines in pursuit of HL-Gauss high-score tail rewards---simultaneously lifting peak single-hand score $55\times$ to \textbf{$6.03\times 10^{10}$ ($\log_{10}=10.78$)} on unseen seed \texttt{G3AK5GNS} (a 7-Joker engine combining \texttt{Constellation}, \texttt{Hologram}, \texttt{Blueprint}, \texttt{Baseball Card}, \texttt{Card Sharp}, \texttt{Cavendish}, and \texttt{Blue Joker}). By 180m, Ante-8 consistency recovered ($78.1\%$) while Ante~12+ rate reached $2.4\times$ the 60m mark ($8 \to 19/128$). We strictly distinguish fresh-seed evaluations from curriculum training rollouts, which reached $\log_{10}=29.58$ ($3.80\times 10^{29}$).
+
+\subsection{Seed-Level Replay Anatomy (Qualitative Case Studies)}
+\label{sec:cases}
+
+Inspecting paired untouched \texttt{test} trajectories clarifies \emph{how} 2-ply shop search repairs greedy policy failures:
+\begin{enumerate}
+  \item \textbf{Blue Gold Rescue (\texttt{VGINT5JB}):} Greedy died in Ante~2 holding three low-tempo economy/utility Jokers (\texttt{Rocket}, \texttt{Space Joker}, \texttt{Chaos the Clown}). On the exact same seed, Med 2-Ply RG overrode early shop exits to transition into a multiplicative 5-Joker build (\texttt{Green Joker}, \texttt{Baseball Card}, \texttt{Blackboard}, \texttt{Card Sharp}, \texttt{Vampire}), clearing Ante~8 in $272$ decisions with a $221\text{k}$ peak hand ($\log_{10}=5.34$); Full T2 similarly rescued the seed with a 7-Joker build (\texttt{Rocket}, \texttt{Raised Fist}, \texttt{Green Joker}, \texttt{Burglar}, \texttt{Baseball Card}, \texttt{Odd Todd}, \texttt{Card Sharp}).
+  \item \textbf{Red Gold Rescues (\texttt{UIYH4311} and \texttt{PLUR848E}):} On \texttt{UIYH4311}, Greedy perished in Ante~1 holding only \texttt{Marble Joker}; Deep 2-Ply Search survived the opening blinds and constructed \texttt{Spare Trousers} + \texttt{Constellation} + \texttt{Hanging Chad} + \texttt{Castle} + \texttt{Card Sharp} ($327$ decisions, $323\text{k}$ peak hand, $\log_{10}=5.51$) to win Ante~8. On \texttt{PLUR848E}, Greedy died in Ante~1 with \texttt{Business Card}, whereas Med 2-Ply RG pivoted into \texttt{Spare Trousers}, \texttt{Burglar}, \texttt{Card Sharp}, \texttt{Glass Joker}, and \texttt{Gift Card} ($215$ decisions, $\log_{10}=5.20$) for an Ante-8 victory.
+  \item \textbf{Plasma Endless $113\times$ Score Leap on Identical Seed (\texttt{IQWWCEXF}):} Greedy executed $1{,}053$ decisions on \texttt{IQWWCEXF}, assembling \texttt{Ramen}, \texttt{Blackboard}, \texttt{Blueprint}, \texttt{Green Joker}, \texttt{Hologram}, and \texttt{Runner} to reach Ante~11 and a $1.18\times 10^7$ ($\log_{10}=7.07$) hand. On the \emph{exact same seed}, 2-ply search ($1{,}013$ decisions) replaced lower-ceiling pieces with \texttt{Hanging Chad}, \texttt{The Duo}, and \texttt{Mr.~Bones} alongside \texttt{Blueprint}, \texttt{Blackboard}, \texttt{Green Joker}, and \texttt{Hologram}, reaching \textbf{Ante~13 and $1.34\times 10^9$ ($\log_{10}=9.13$)---a $113\times$ single-hand score gain on an identical RNG seed.}
+\end{enumerate}
+
+\subsection{Bit-Exact Live Steam Client Verification}
+\label{sec:live}
+
+To rule out simulator discrepancies inflating any reported win rate or Endless score, we execute trained policies in lockstep against an unmodified Steam copy of Balatro~v1.0.1o via a lightweight Lovely TCP bridge that diffs game state, ante, money, chips, hands/discards, hand cards, and Jokers after every single decision. On fresh Plasma Endless seed \texttt{R972MZ7Y}, our generalist \texttt{m9-exit-g1} executed \textbf{$332$ decisions ($367$ live game actions} spanning all 12 action types: $56$ plays, $21$ discards, $68$ buys, $48$ pack actions, $21$ rerolls, $17$ consumables, $15$ sells, $13$ buy-and-uses, and $8$ Joker rearrangements), cleared Ante~8, automatically dismissed the victory overlay into Endless Mode, and reached \textbf{Ante~12 ($3.55\times 10^8$ single hand) with zero divergences} (\texttt{ok: true}, \texttt{in\_lockstep: 1}).
+
+\section{Limitations, Broader Impact, Open-Source Release, and Reproducibility}
+\label{sec:limitations}
+
+\textbf{Limitations.} (1) \emph{Compact model capacity and compute scale:} Our specialists use only $0.54\text{M}$ policy parameters trained in \texttt{bf16} for $16\text{M}$--$96\text{M}$ steps ($\sim 50\times$--$100\times$ less compute than billion-step roguelike agents \citep{chen2026alphadefect}) with minimal hand-crafted features. Scaling network capacity, training in \texttt{fp32}/TF32, adding structured Joker-synergy embeddings, or coupling search targets back into iterative self-play (AlphaZero/ExIt at specialist scale) are natural paths to push greedy Gold Stake win rates higher. (2) \emph{Red Gold Rental gap:} Red Deck Gold Stake exhibits a steeper Rental economy cliff than Blue Deck, remaining harder for short-horizon greedy policies ($6.25\%$ greedy vs.\ $12.50\%$ with search). (3) \emph{Unseeded \texttt{naneinf} rarity:} Reaching IEEE-754 overflow ($>1.8\times 10^{308}$) on unseeded fresh runs requires assembling rare Baron/Mime or Perkeo retrigger lines; our benchmark cleanly separates fresh-seed scores ($60.3\text{B}$ \texttt{dev} / $1.34\text{B}$ \texttt{test}) from curriculum rollout ceilings ($3.80\times 10^{29}$).
+
+\textbf{Broader Impact.} This research investigates sequential decision-making, credit assignment, and risk-gated test-time search in a single-player video game and poses minimal societal risk. Live-client verification runs strictly in an isolated bot save directory without modifying user profiles or redistributing proprietary assets. Our negative-control findings---the survival-shaping trap, curriculum win dilution, and lethal-state risk gating---transfer directly to broader long-horizon resource-allocation domains.
+
+\textbf{Open-Source Release and Reproducibility.} \ifanonymous We release \textsc{Balatro-Sim} as a clean-room open-source repository (URL withheld for double-blind review)\else \textsc{Balatro-Sim} is publicly available at \url{https://github.com/Attol8/balatro-sim} \citep{attolini2026balatrosim}\fi, containing the vectorized Rust simulator, PyO3 bindings, PyTorch RL and 2-ply CRN search code, $24$ automated parity and zero-leakage unit tests, versioned TOML experiment configs, SHA-256 \texttt{dev}/\texttt{test} seed definitions, pretrained specialist checkpoints (\texttt{v1.0-paper} release), full JSONL evaluation logs, and a one-command \texttt{reproduce.sh} script regenerating every statistical test and vector figure---containing zero proprietary art, audio, text, or game binaries.
+
+\section*{Acknowledgments and AI Assistance Disclosure}
+This project made substantial use of AI coding and writing assistants (large language models and agentic coding tools) across Rust simulator engineering, RL training and test-time search implementation, experiment orchestration, statistical analysis, and manuscript drafting. All research objectives, experimental designs, ablations, and claims were directed and overseen by the human author, who verified simulator parity tests, live Steam client lockstep replays, and every reported empirical metric directly against execution logs and takes sole responsibility for the contents of this paper.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced \textsc{Balatro-Sim}, a bit-exact vectorized Rust environment verified at zero divergence on the live Steam client through Ante~12 Endless mode, and used it to diagnose and overcome the long-horizon shop bottleneck in \emph{Balatro}. Through controlled ablations, we documented reproducible failure modes---including the survival-shaping trap, synthetic curriculum win dilution, and un-gated in-blind search noise---and showed that combining compact asymmetric actor-critic policies with risk-gated 2-ply information-set search yields statistically significant Gold Stake wins on untouched \texttt{test} seeds ($p=0.0213$) at $2.13\times$ lower test-time compute than un-gated search. Finally, our 89-bin HL-Gauss distributional critic and 2-ply search establish the first peer-reviewed Endless Mode benchmark, raising Ante-8 win rate to $89.1\%$ ($p=0.0127$), boosting Ante~12+ frequency $3.6\times$ ($p=4\times 10^{-5}$), and unlocking $15.5\times$ higher median hands with emergent \texttt{Blueprint} copier engines.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

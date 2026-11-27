@@ -1,0 +1,56 @@
+# M3 Gold v2: Superhuman Gold Stake track (all 15 decks x 8 stakes).
+# Fixes the anti-skip / survival-shaping trap (blind_reward 0.005 + skip_blind_reward),
+# raises n_tokens to 40 (vouchers, queued tags, reversed Death, held-value preservation),
+# adds public-state value head on Policy for low-variance play-time search, and pairs
+# with closed-loop ExIt (policy + critic + search-discovered Gold restart pool).
+# Intended for Colab A100 / H100.
+
+[env]
+env = "balatro"
+deck = "b_red"
+stake = "stake_white"
+mix_decks = "all"
+mix_stakes = "all"
+min_high_stake_frac = 0.5
+random_start_frac = 0.0
+endless = false
+n_tokens = 40
+restart_frac = 0.3
+record_prob = 0.05
+record_antes = "2,8"
+blind_reward = 0.005
+skip_blind_reward = true
+win_reward = 1.0
+max_decisions = 3000
+n_envs = 4096
+threads = 10
+
+[ppo]
+horizon = 32
+minibatch = 16384
+grad_chunks = 2
+epochs = 2
+lr = 1.5e-4
+gamma = 0.995
+lam = 0.95
+discount = "round"
+clip = 0.2
+vf_coef = 0.5
+pub_vf_coef = 0.25
+ent_coef = 0.003
+max_grad_norm = 0.5
+
+[net]
+d_model = 256
+layers = 4
+privileged_critic = true
+pub_value = true
+value_bins = 51
+v_min = -0.1
+v_max = 1.6
+
+[run]
+seed = 0
+bf16 = true
+compile = true
+ckpt_minutes = 5.0

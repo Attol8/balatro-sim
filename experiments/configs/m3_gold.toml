@@ -1,0 +1,45 @@
+# M3 Gold-focused pilot: all 15 decks x 8 stakes with a 50% Purple/Orange/Gold
+# floor, stake-stratified restart pool (Antes 2-8), 2 PPO epochs @ mb 8192
+# (KL ~ 0.01), lower entropy bonus (0.003), and all env observation/move fixes.
+
+[env]
+env = "balatro"
+deck = "b_red"
+stake = "stake_white"
+mix_decks = "all"
+mix_stakes = "all"
+min_high_stake_frac = 0.5
+random_start_frac = 0.0
+n_tokens = 32
+restart_frac = 0.3
+record_prob = 0.05
+record_antes = "2,8"
+blind_reward = 0.02
+win_reward = 1.0
+max_decisions = 3000
+n_envs = 4096
+threads = 16
+
+[ppo]
+horizon = 32
+minibatch = 8192
+epochs = 2
+lr = 3e-4
+gamma = 0.99
+lam = 0.95
+discount = "round"
+clip = 0.2
+vf_coef = 0.5
+ent_coef = 0.003
+max_grad_norm = 0.5
+
+[net]
+d_model = 128
+layers = 2
+privileged_critic = true
+
+[run]
+seed = 0
+bf16 = true
+compile = true
+ckpt_minutes = 5.0

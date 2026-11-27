@@ -1,0 +1,53 @@
+<svg viewBox="0 0 700 232" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+  <!-- Panel A -->
+  <text x="195" y="17" text-anchor="middle" font-size="10.6" font-weight="700" fill="#0f172a">(a) Gold Stake Win Rate vs. Compute (test n=64, 95% CI)</text>
+  <line x1="50" y1="190" x2="345" y2="190" stroke="#334155" stroke-width="1.2"/>
+  <line x1="50" y1="32" x2="50" y2="190" stroke="#334155" stroke-width="1.2"/>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="50" y1="146.0" x2="345" y2="146.0"/>
+    <line x1="50" y1="102.0" x2="345" y2="102.0"/>
+    <line x1="50" y1="58.0" x2="345" y2="58.0"/>
+  </g>
+  <g font-size="8.8" fill="#475569" text-anchor="end">
+    <text x="44" y="193">0%</text><text x="44" y="149.0">10%</text><text x="44" y="105.0">20%</text><text x="44" y="61.0">30%</text>
+  </g>
+  <g font-size="8.8" fill="#475569" text-anchor="middle">
+    <text x="68.5" y="204">0s</text>
+    <text x="170.9" y="204">2.3s</text>
+    <text x="259.9" y="204">8s</text>
+    <text x="318.8" y="204">16.5s</text>
+  </g>
+  <text x="195" y="220" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">Search Time per Full Game (log1p scale)</text>
+  <polyline points="68.5,135.0 169.0,128.1 264.7,93.7" fill="none" stroke="#1d4ed8" stroke-width="2.4"/><line x1="68.5" y1="161.4" x2="68.5" y2="89.7" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><line x1="65.5" y1="161.4" x2="71.5" y2="161.4" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><line x1="65.5" y1="89.7" x2="71.5" y2="89.7" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><circle cx="68.5" cy="135.0" r="4.5" fill="#1d4ed8"/><text x="68.5" y="125.0" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1d4ed8">12.5%</text><line x1="169.0" y1="156.6" x2="169.0" y2="81.8" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><line x1="166.0" y1="156.6" x2="172.0" y2="156.6" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><line x1="166.0" y1="81.8" x2="172.0" y2="81.8" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><circle cx="169.0" cy="128.1" r="4.5" fill="#1d4ed8"/><text x="169.0" y="118.1" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1d4ed8">14.1%</text><line x1="264.7" y1="130.6" x2="264.7" y2="43.0" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><line x1="261.7" y1="130.6" x2="267.7" y2="130.6" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><line x1="261.7" y1="43.0" x2="267.7" y2="43.0" stroke="#1d4ed8" stroke-width="1.2" opacity="0.55"/><circle cx="264.7" cy="93.7" r="4.5" fill="#1d4ed8"/><text x="264.7" y="83.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#1d4ed8">21.9%</text>
+  <polyline points="67.6,162.5 176.6,141.9 248.7,135.0" fill="none" stroke="#dc2626" stroke-width="2.4"/><line x1="67.6" y1="179.0" x2="67.6" y2="124.0" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><line x1="64.6" y1="179.0" x2="70.6" y2="179.0" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><line x1="64.6" y1="124.0" x2="70.6" y2="124.0" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><circle cx="67.6" cy="162.5" r="4.5" fill="#dc2626"/><text x="67.6" y="177.5" text-anchor="middle" font-size="8.7" font-weight="700" fill="#dc2626">6.2%</text><line x1="176.6" y1="166.2" x2="176.6" y2="98.0" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><line x1="173.6" y1="166.2" x2="179.6" y2="166.2" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><line x1="173.6" y1="98.0" x2="179.6" y2="98.0" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><circle cx="176.6" cy="141.9" r="4.5" fill="#dc2626"/><text x="176.6" y="156.9" text-anchor="middle" font-size="8.7" font-weight="700" fill="#dc2626">10.9%</text><line x1="248.7" y1="161.4" x2="248.7" y2="89.7" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><line x1="245.7" y1="161.4" x2="251.7" y2="161.4" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><line x1="245.7" y1="89.7" x2="251.7" y2="89.7" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/><circle cx="248.7" cy="135.0" r="4.5" fill="#dc2626"/><text x="248.7" y="150.0" text-anchor="middle" font-size="8.7" font-weight="700" fill="#dc2626">12.5%</text>
+  <polygon points="320.3,102.5 325.3,107.5 320.3,112.5 315.3,107.5" fill="#fff" stroke="#1d4ed8" stroke-width="2"/><text x="320.3" y="97.5" text-anchor="middle" font-size="8.4" font-weight="600" fill="#1d4ed8">18.8% (Full)</text>
+  <polygon points="316.6,136.9 321.6,141.9 316.6,146.9 311.6,141.9" fill="#fff" stroke="#dc2626" stroke-width="2"/><text x="316.6" y="156.9" text-anchor="middle" font-size="8.4" font-weight="600" fill="#dc2626">10.9% (Full)</text>
+  <rect x="60" y="33" width="170" height="44" rx="4" fill="#fff" stroke="#cbd5e1"/>
+  <circle cx="71" cy="45" r="3.8" fill="#1d4ed8"/><text x="80" y="48" font-size="8.3" fill="#0f172a">Blue Gold (RG 2-Ply: 12.5→21.9%)</text>
+  <circle cx="71" cy="59" r="3.8" fill="#dc2626"/><text x="80" y="62" font-size="8.3" fill="#0f172a">Red Gold (RG 2-Ply: 6.3→12.5%)</text>
+  <text x="71" y="73" font-size="7.9" fill="#0f766e" font-weight="700">Pooled n=128: p = 0.021 (McNemar)</text>
+
+  <!-- Panel B -->
+  <text x="535" y="17" text-anchor="middle" font-size="10.6" font-weight="700" fill="#0f172a">(b) Mean Ante Reached on Gold Stake (test n=64)</text>
+  <line x1="395" y1="190" x2="680" y2="190" stroke="#334155" stroke-width="1.2"/>
+  <line x1="395" y1="32" x2="395" y2="190" stroke="#334155" stroke-width="1.2"/>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="395" y1="159.0" x2="680" y2="159.0"/>
+    <line x1="395" y1="128.0" x2="680" y2="128.0"/>
+    <line x1="395" y1="97.0" x2="680" y2="97.0"/>
+    <line x1="395" y1="66.0" x2="680" y2="66.0"/>
+  </g>
+  <g font-size="8.8" fill="#475569" text-anchor="end">
+    <text x="389" y="193">4.0</text><text x="389" y="162.0">4.5</text><text x="389" y="131.0">5.0</text><text x="389" y="100.0">5.5</text><text x="389" y="69.0">6.0</text>
+  </g>
+  <g font-size="8.8" fill="#475569" text-anchor="middle">
+    <text x="413.3" y="204">0s</text>
+    <text x="512.0" y="204">2.3s</text>
+    <text x="597.6" y="204">8s</text>
+    <text x="654.4" y="204">16.5s</text>
+  </g>
+  <text x="538" y="220" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">Search Time per Full Game (log1p scale)</text>
+  <polyline points="413.3,134.8 510.1,113.7 602.3,98.9 655.9,69.7" fill="none" stroke="#1d4ed8" stroke-width="2.3"/><circle cx="413.3" cy="134.8" r="4.2" fill="#1d4ed8"/><text x="413.3" y="125.8" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1d4ed8">4.89</text><circle cx="510.1" cy="113.7" r="4.2" fill="#1d4ed8"/><text x="510.1" y="104.7" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1d4ed8">5.23</text><circle cx="602.3" cy="98.9" r="4.2" fill="#1d4ed8"/><text x="602.3" y="89.9" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1d4ed8">5.47</text><circle cx="655.9" cy="69.7" r="4.2" fill="#1d4ed8"/><text x="655.9" y="60.7" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1d4ed8">5.94</text>
+  <polyline points="412.5,146.6 517.5,111.3 586.9,122.4 652.3,115.6" fill="none" stroke="#dc2626" stroke-width="2.3"/><circle cx="412.5" cy="146.6" r="4.2" fill="#dc2626"/><text x="412.5" y="160.6" text-anchor="middle" font-size="8.6" font-weight="700" fill="#dc2626">4.70</text><circle cx="517.5" cy="111.3" r="4.2" fill="#dc2626"/><text x="517.5" y="125.3" text-anchor="middle" font-size="8.6" font-weight="700" fill="#dc2626">5.27</text><circle cx="586.9" cy="122.4" r="4.2" fill="#dc2626"/><text x="586.9" y="136.4" text-anchor="middle" font-size="8.6" font-weight="700" fill="#dc2626">5.09</text><circle cx="652.3" cy="115.6" r="4.2" fill="#dc2626"/><text x="652.3" y="129.6" text-anchor="middle" font-size="8.6" font-weight="700" fill="#dc2626">5.20</text>
+  <text x="640" y="51.7" text-anchor="middle" font-size="8.4" font-weight="700" fill="#1d4ed8">+1.05 Antes</text>
+</svg>

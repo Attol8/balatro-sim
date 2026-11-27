@@ -1,0 +1,26 @@
+[project]
+name = "balatro-rl"
+version = "0.1.0"
+description = "Asymmetric RL, 89-bin HL-Gauss distributional value learning, and risk-gated 2-ply information-set search for Balatro-Sim"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "numpy>=1.26",
+    "torch>=2.4",
+    "balatro-env",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.uv]
+package = true
+
+[tool.uv.sources]
+balatro-env = { path = "../pyenv", editable = false }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/balatro_rl"]

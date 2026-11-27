@@ -1,0 +1,13 @@
+/target/
+/engine/target/
+/pyenv/target/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+/runs/
+/checkpoints/
+*.pt
+*.pth
+.pytest_cache/
+.DS_Store

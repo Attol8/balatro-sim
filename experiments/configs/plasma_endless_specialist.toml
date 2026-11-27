@@ -1,0 +1,61 @@
+# Track B: Plasma Deck White Stake Endless High-Score / naneinf Specialist (Paper Fun Track)
+# Pure 1-deck b_plasma/stake_white with horizon=128, HL-Gauss distributional critic spanning
+# all the way to naneinf (v_max=22.0), and 25% exponential-engine curriculum starts.
+
+[env]
+env = "balatro"
+deck = "b_plasma"
+stake = "stake_white"
+mix_decks = ""
+mix_stakes = ""
+n_tokens = 44
+restart_frac = 0.35
+record_prob = 0.08
+record_antes = "6,18"
+blind_reward = 0.005
+skip_blind_reward = true
+win_reward = 1.0
+endless = true
+endless_ante_reward = 0.25
+score_reward = 0.05
+max_ante = 39
+endless_start_frac = 0.25
+max_decisions = 8000
+budget = 24
+max_rearranges = 1
+n_envs = 2048
+threads = 12
+
+[ppo]
+horizon = 128
+total_steps = 1000000000
+minibatch = 16384
+grad_chunks = 2
+epochs = 1
+lr = 1e-4
+warmup_iters = 10
+gamma = 0.995
+lam = 0.96
+discount = "round"
+clip = 0.2
+vf_coef = 0.5
+pub_vf_coef = 0.25
+ent_coef = 0.005
+max_grad_norm = 0.5
+
+[net]
+d_model = 128
+layers = 2
+privileged_critic = true
+pub_value = true
+value_bins = 89
+v_min = -0.1
+v_max = 22.0
+
+[run]
+seed = 0
+bf16 = true
+compile = true
+device = "cuda"
+log_every = 1
+ckpt_minutes = 10.0

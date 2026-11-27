@@ -1,0 +1,47 @@
+# M2 endless: Red Deck / White Stake, warm-started from m1-base, playing on
+# past the Ante 8 win to Ante 20. Each boss cleared after the win is worth
+# 0.2 (the win stays 1.0), so giving up win chance only pays for real
+# late-game strength. Restarts are recorded at antes 6-12 and used 40% of
+# the time to practise the endless stretch.
+# Launch: CONFIG=endless experiments/launch.sh m2-endless 3e8 --init_from ../runs/m1-base/ckpt.pt
+
+[env]
+env = "balatro"
+deck = "b_red"
+stake = "stake_white"
+n_tokens = 32
+restart_frac = 0.4
+record_prob = 0.05
+blind_reward = 0.02
+win_reward = 1.0
+endless = true
+endless_ante_reward = 0.2
+max_ante = 20
+record_antes = "6,12"
+max_decisions = 3000
+n_envs = 4096
+threads = 16
+
+[ppo]
+horizon = 32
+minibatch = 16384
+epochs = 1
+lr = 3e-4
+gamma = 0.99
+lam = 0.95
+discount = "round"
+clip = 0.2
+vf_coef = 0.5
+ent_coef = 0.01
+max_grad_norm = 0.5
+
+[net]
+d_model = 128
+layers = 2
+privileged_critic = true
+
+[run]
+seed = 0
+bf16 = true
+compile = true
+ckpt_minutes = 10.0

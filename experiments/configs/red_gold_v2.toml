@@ -1,0 +1,61 @@
+# Track A v2: Red Deck Gold Stake Specialist (Clean Real-Run Stake Curriculum)
+# Removes combo_start_frac (0.0) after v1 showed 0.15 diluted sparse 4.7% Gold wins.
+# Stage 1 (0-60m): b_red on Purple/Orange/Gold (dense real Ante-1 wins + 3x scaling/Eternal/Perishable/Rental)
+# Stage 2 (60-120m): b_red on Orange/Gold
+# Stage 3 (120-180m): b_red pure Gold Stake
+
+[env]
+env = "balatro"
+deck = "b_red"
+stake = "stake_gold"
+mix_decks = ""
+mix_stakes = "stake_purple,stake_orange,stake_gold"
+min_high_stake_frac = 1.0
+n_tokens = 40
+restart_frac = 0.3
+record_prob = 0.08
+record_antes = "2,8"
+blind_reward = 0.002
+skip_blind_reward = true
+win_reward = 1.0
+endless = false
+combo_start_frac = 0.0
+max_decisions = 3000
+budget = 24
+max_rearranges = 1
+n_envs = 2048
+threads = 16
+
+[ppo]
+horizon = 128
+total_steps = 1000000000
+minibatch = 16384
+grad_chunks = 1
+epochs = 1
+lr = 1e-4
+warmup_iters = 6
+gamma = 0.995
+lam = 0.96
+discount = "round"
+clip = 0.2
+vf_coef = 0.5
+pub_vf_coef = 0.25
+ent_coef = 0.005
+max_grad_norm = 0.5
+
+[net]
+d_model = 128
+layers = 2
+privileged_critic = true
+pub_value = true
+value_bins = 0
+v_min = -0.1
+v_max = 2.0
+
+[run]
+seed = 0
+bf16 = true
+compile = true
+device = "cuda"
+log_every = 1
+ckpt_minutes = 10.0
