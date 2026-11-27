@@ -1,20 +1,24 @@
-\documentclass[10pt]{article}
-% To compile with the official TMLR style, place tmlr.sty next to main.tex and uncomment:
-% \usepackage{tmlr}
-\usepackage[margin=1.05in]{geometry}
+\documentclass[10pt]{article} % Official TMLR LaTeX2e template
+
+% Toggle arXiv preprint vs. double-blind TMLR submission in ONE line:
+%   \anonymousfalse -> arXiv preprint (\usepackage[preprint]{tmlr}, shows author & GitHub)
+%   \anonymoustrue  -> double-blind TMLR review (\usepackage{tmlr}, fully anonymized)
+\newif\ifanonymous
+\anonymousfalse
+
+\ifanonymous
+  \usepackage{tmlr}
+\else
+  \usepackage[preprint]{tmlr}
+\fi
+
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{hyperref}
+\usepackage{url}
 \usepackage{xcolor}
 \usepackage{microtype}
-\usepackage{natbib}
-
-% Toggle double-blind anonymization with a single line:
-%   \anonymousfalse -> arXiv preprint (shows author name & email)
-%   \anonymoustrue  -> double-blind TMLR submission
-\newif\ifanonymous
-\anonymousfalse
 
 \hypersetup{
   colorlinks=true,
@@ -26,12 +30,12 @@
 \title{Balatro-Sim: Breaking the Shop Bottleneck with Asymmetric RL,\\
 Test-Time Search, and Endless Scaling}
 
-\ifanonymous
-  \author{Anonymous Authors \\ Under review at Transactions on Machine Learning Research (TMLR)}
-\else
-  \author{Jacopo Attolini \\ \texttt{jacopoattolini@gmail.com}}
-\fi
-\date{}
+\author{\name Jacopo Attolini \email jacopoattolini@gmail.com \\
+      \addr Independent Researcher}
+
+\def\month{11}
+\def\year{2026}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
 
 \begin{document}
 \maketitle
@@ -313,6 +317,6 @@ This project made substantial use of AI coding and writing assistants (large lan
 
 We introduced \textsc{Balatro-Sim}, a bit-exact vectorized Rust environment verified at zero divergence on the live Steam client through Ante~12 Endless mode, and used it to diagnose and overcome the long-horizon shop bottleneck in \emph{Balatro}. Through controlled ablations, we documented reproducible failure modes---including the survival-shaping trap, synthetic curriculum win dilution, and un-gated in-blind search noise---and showed that combining compact asymmetric actor-critic policies with risk-gated 2-ply information-set search yields statistically significant Gold Stake wins on untouched \texttt{test} seeds ($p=0.0213$) at $2.13\times$ lower test-time compute than un-gated search. Finally, our 89-bin HL-Gauss distributional critic and 2-ply search establish the first peer-reviewed Endless Mode benchmark, raising Ante-8 win rate to $89.1\%$ ($p=0.0127$), boosting Ante~12+ frequency $3.6\times$ ($p=4\times 10^{-5}$), and unlocking $15.5\times$ higher median hands with emergent \texttt{Blueprint} copier engines.
 
-\bibliographystyle{plainnat}
+\bibliographystyle{tmlr}
 \bibliography{references}
 \end{document}
